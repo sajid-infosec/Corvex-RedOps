@@ -31,6 +31,10 @@ All notable changes to Corvex-RedOps are documented here. This project adheres t
 - The old command name still works for now; it says it was renamed and runs `corvex`.
 
 ### Fixes
+- Reports: the cover's **Prepared by** reads "<company> — Security Team" (it showed the client's authoriser), and an engagement without an authoriser says "Not recorded" instead of repeating the company.
+- Reports: the OWASP column is left empty for a finding whose category is a bare CWE (it printed "OWASP CWE-…").
+- Importing generic JSON: a finding whose `asset` is an object uses its identifier, type and label (the target printed as raw JSON under "Targets in scope").
+- The Inventory hint no longer names a third-party lookup service.
 - A Docker install from a checkout with private files (mode 600, directories 700) no longer stops with `PermissionError` when the console starts: the image makes its code readable for the console's unprivileged user.
 - The native install no longer reports "Dependency install failed" after its dependencies installed: the staged copy of the code that pip built in (as root) is removed as root, and a cleanup problem never fails the install.
 - Copied data volumes are created with Compose's labels, so `docker compose up` no longer warns that `corvex-redops-ai-models` "already exists but was not created by Docker Compose".
