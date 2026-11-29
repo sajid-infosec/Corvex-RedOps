@@ -68,3 +68,26 @@ def test_report_variant_endpoint(client):
     assert "executive_summary.pdf" in r2.headers.get("content-disposition", "")
     r3 = client.get(f"/engagements/{eid}/report?format=html&variant=full", headers=H)
     assert "Detailed Findings" in r3.text
+
+
+def test_exec_markdown_is_the_summary_not_the_full_report():
+    # QA 29 Nov 2026: format=md&variant=exec returned the full technical report.
+    from pentestiq.reporting import render_exec_markdown, render_markdown
+    e = _eng(); st = compute_stats(e); nar = build_narrative(e, st); comp = compliance_summary(e)
+    md = render_exec_markdown(e, st, nar, None, comp)
+    assert md.startswith("# Executive Summary") and "Most severe findings" in md
+    assert "Remediation priorities" in md and "Detailed Findings" not in md
+    assert len(md) < len(render_markdown(e, st, nar, None, comp))
+
+
+def test_report_markdown_variants_and_unknown_format(client):
+    tok = client.post("/auth/login", json={"username": "pentestiq", "password": "p3nt3st!q-admin"}).json()["token"]
+    H = {"Authorization": "Bearer " + tok}
+    eid = client.post("/engagements", headers=H,
+                      json={"engagement": {"name": "t"}, "scope": {"in_scope": ["web=http://x"]}}).json()["id"]
+    full = client.get(f"/engagements/{eid}/report?format=md&variant=full", headers=H)
+    ex = client.get(f"/engagements/{eid}/report?format=md&variant=exec", headers=H)
+    assert full.status_code == ex.status_code == 200 and full.text != ex.text
+    assert ex.headers["content-type"].startswith("text/markdown")
+    # an unknown format is an error, not an HTML report under the wrong name
+    assert client.get(f"/engagements/{eid}/report?format=json", headers=H).status_code == 400

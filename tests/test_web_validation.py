@@ -13,7 +13,7 @@ class FakeHttpClient(HttpClient):
     def __init__(self, reflect): self.reflect = reflect
     def get(self, url, params=None):
         p = params or {}
-        body = f"<b>{p.get('ptiq','')}</b>" if self.reflect else "<b>encoded</b>"
+        body = f"<b>{p.get('cvx','')}</b>" if self.reflect else "<b>encoded</b>"
         return HttpResponse(200, body, 2.0, url)
 
 
@@ -41,10 +41,19 @@ def test_web_validate_confirms_reflected_xss_and_boosts_risk():
     assert eng.findings[0].risk_score > eng2.findings[0].risk_score
 
 
-def test_web_validate_dismisses_false_positive():
+def test_web_validate_keeps_unlocated_finding_for_review():
+    # the finding doesn't name its parameter, so a probe that isn't reflected can't dismiss it
     asset = Asset(type=AssetType.WEB, identifier="http://site/x")
     xss = Finding(asset=asset, title="Reflected XSS", category="CWE-79",
                   severity=Severity.MEDIUM, source_tools=["zap"])
+    WebModule().validate(_ctx(FakeHttpClient(reflect=False)), [xss])
+    assert xss.status == FindingStatus.DETECTED
+
+
+def test_web_validate_dismisses_false_positive():
+    asset = Asset(type=AssetType.WEB, identifier="http://site/x")
+    xss = Finding(asset=asset, title="Reflected XSS in parameter 'cvx'", category="CWE-79",
+                  severity=Severity.MEDIUM, source_tools=["corvex-web"], location="GET http://site/x [cvx]")
     module = WebModule()
     module.validate(_ctx(FakeHttpClient(reflect=False)), [xss])
     assert xss.status == FindingStatus.FALSE_POSITIVE

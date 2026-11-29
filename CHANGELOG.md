@@ -31,6 +31,11 @@ All notable changes to Corvex-RedOps are documented here. This project adheres t
 - The old command name still works for now; it says it was renamed and runs `corvex`.
 
 ### Fixes
+- Finding validation: the reflected-XSS and SQL-injection validators probe the parameter the finding names (they sent a fixed probe parameter, so a real XSS could be marked a false positive). A finding without a known parameter stays for review instead of being dismissed, a reflection in a non-HTML response is not reported as exploitable, and POST parameters are sent by POST.
+- PDF reports: finding text from the scanned target is escaped before layout. A title or description containing `<` or `&` (such as a confirmed XSS payload) made the full PDF fail with HTTP 500, and could leave sections out.
+- Dependency scans report when the vulnerability database couldn't be reached (one informational finding saying no component was checked) instead of returning a clean result. Each advisory is its own finding: two advisories for one package no longer collapse into one, and merged findings keep every reference.
+- Reports: `format=md&variant=exec` returns the executive summary in Markdown (it returned the full report), Markdown is served as `text/markdown`, and an unknown `format` is refused with HTTP 400 instead of returning HTML.
+- The public API description (`/docs`, `/redoc`, `/openapi.json`) no longer names bundled third-party tools; scan probes use `cvx` markers instead of the old product name.
 - Reports: the cover's **Prepared by** reads "<company> — Security Team" (it showed the client's authoriser), and an engagement without an authoriser says "Not recorded" instead of repeating the company.
 - Reports: the OWASP column is left empty for a finding whose category is a bare CWE (it printed "OWASP CWE-…").
 - Importing generic JSON: a finding whose `asset` is an object uses its identifier, type and label (the target printed as raw JSON under "Targets in scope").

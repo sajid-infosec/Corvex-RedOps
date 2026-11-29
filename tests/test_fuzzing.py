@@ -236,7 +236,7 @@ class _XxeCtx:
         def request(method, url, headers=None, data=None):
             if data and "file:///etc/passwd" in data:
                 return Response(status=200, headers={"content-type": "application/xml"},
-                                text="<ptiq><x>root:x:0:0:root:/root:/bin/bash</x></ptiq>",
+                                text="<cvx><x>root:x:0:0:root:/root:/bin/bash</x></cvx>",
                                 elapsed_ms=1.0, url=url)
             return Response(status=200, headers={}, text="ok", elapsed_ms=1.0, url=url)
 

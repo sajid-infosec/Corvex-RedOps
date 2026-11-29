@@ -116,7 +116,7 @@ def test_scan_dependencies_findings_and_sbom():
     assert res.component_count == 3 and res.vulnerable_count == 1
     f = res.findings[0]
     assert f.category == "A06:2021" and f.severity is Severity.HIGH
-    assert f.asset.type is AssetType.CODEBASE and f.location == "lodash@4.17.15"
+    assert f.asset.type is AssetType.CODEBASE and f.location == "lodash@4.17.15 CVE-2020-8203"
     assert "CVE-2020-8203" in f.references
     assert "4.17.19" in f.remediation
     # CycloneDX SBOM
@@ -183,3 +183,29 @@ def test_api_sbom_404_for_non_sca(ctx):
     eid = c.post("/engagements", headers=H, json={"engagement": {"name": "web"},
                  "scope": {"in_scope": []}}).json()["id"]
     assert c.get(f"/engagements/{eid}/sbom", headers=H).status_code == 404
+
+
+def test_each_advisory_is_its_own_finding_after_merging():
+    # QA 29 Nov 2026: two advisories for one package collapsed into one finding and the
+    # second CVE disappeared, because findings were keyed on package and category only.
+    from pentestiq.models import Engagement
+    from pentestiq.sca.osv import Vuln
+    comp = Component(name="lodash", version="4.17.15", ecosystem="npm")
+    class Two(OSVClient):
+        def scan(self, components):
+            return [Vuln(component=comp, id="GHSA-1", aliases=["CVE-2020-8203"], severity="HIGH"),
+                    Vuln(component=comp, id="GHSA-2", aliases=["CVE-2021-23337"], severity="HIGH")]
+    res = scan_dependencies(PKG_LOCK_V3, filename="package-lock.json", subject="app", osv=Two())
+    eng = Engagement(); eng.add_findings(res.findings)
+    refs = {r for f in eng.findings for r in f.references}
+    assert len(eng.findings) == 2 and {"CVE-2020-8203", "CVE-2021-23337"} <= refs
+
+
+def test_failed_lookup_is_reported_not_silently_clean():
+    def down(url, payload=None):
+        raise OSError("network unreachable")
+    res = scan_dependencies(PKG_LOCK_V3, filename="package-lock.json", subject="app",
+                            osv=OSVClient(fetch=down))
+    assert res.vulns == [] and res.lookup_error and "unreachable" in res.lookup_error
+    assert len(res.findings) == 1 and res.findings[0].severity is Severity.INFO
+    assert "not checked" in res.findings[0].title
