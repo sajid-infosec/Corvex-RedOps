@@ -717,8 +717,11 @@ new one (the code is never written to a log). Lost the sign-in? `corvex reset-se
 install with no workspace yet; Community includes one workspace, Premium any number):
 
 ```bash
-corvex init-tenant --tenant "Corvex-RedOps" --username sajid --password "a-long-s3cr3t-pass"
-#  -> prints an API key you can use with  -H "X-API-Key: <key>"
+corvex init-tenant --tenant "Corvex-RedOps" --username sajid
+#  -> asks for the owner password (Enter generates one) and saves the API key, and a
+#     generated password, to data/credentials-<id>.txt (readable only by you).
+#     Use it as  -H "X-API-Key: <key>"; then move it to a password manager and delete the file.
+#  Unattended: printf '%s\n' "$PASS" | corvex init-tenant --username sajid --password-stdin
 ```
 
 ---
@@ -925,7 +928,7 @@ Without a prefix, the type is inferred (URLs/hosts → web, IPs/CIDRs → infra,
 | `corvex modules` | List registered asset modules |
 | `corvex run -s <scope> [-c <config>] [-o <dir>]` | Run an engagement; `-o` writes report.html/.md + engagement.json |
 | `corvex serve [--host H] [--port P]` | Start the REST API + web console |
-| `corvex init-tenant --tenant N --username U [--password P]` | Bootstrap a workspace (tenant) + owner, print an API key (password generated if omitted). Community includes one workspace |
+| `corvex init-tenant --tenant N --username U [--password-stdin]` | Bootstrap a workspace (tenant) + owner and an API key; the password is prompted for, read from standard input or `CORVEX_TENANT_PASSWORD` (generated if none); a generated password and the key are saved to a file only you can read. Community includes one workspace |
 | `corvex reset-password [USER] [--password P]` | Recover a console login (no USER lists users) |
 
 ```bash
@@ -1133,6 +1136,7 @@ Permissions are keyed like `engagements:write`, `scan:run`, `reports:export`, `d
 | `CORVEX_TRUSTED_PROXIES` | `127.0.0.1,::1` | Reverse proxies (IPs/CIDRs, comma-separated) whose `X-Forwarded-For` sets the client address used for sign-in throttling. Set by `install.sh --trusted-proxy`. `*` is refused at start-up |
 | `CORVEX_ALLOW_REGISTRATION` | `0` | `1` opens self-service registration (`POST /auth/register` and the console's **Create workspace**). Closed by default so a reachable console can't be used to create workspaces; add them with `corvex init-tenant` |
 | `CORVEX_ADMIN_FORCE_CHANGE` | `1` | Set `0` only for automated provisioning where a secrets manager owns the first-run admin password: the admin is then not forced to change it. The old public default `corvex` is always forced |
+| `CORVEX_DATA_DIR` | `./data` | Where the database, uploads and reports live; also `corvex --data-dir PATH <command>`. Relative paths are resolved from the folder Corvex-RedOps starts in, so set an absolute one for a service |
 | `CORVEX_SECRET_KEY` | *(random per run)* | Signs session tokens — **set in production** so logins survive restarts |
 | `MOBSF_URL` | `http://localhost:8000` | Mobile-analysis service base URL |
 | `MOBSF_API_KEY` | *(empty)* | Mobile-analysis service API key |

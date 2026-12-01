@@ -15,8 +15,9 @@ def test_infer_asset_type():
 def test_load_scope_and_empty_workflow(tmp_path: Path):
     scope_file = tmp_path / "scope.yaml"
     scope_file.write_text(
+        # loopback only: runnable on any machine without touching another network
         "engagement:\n  name: T\nscope:\n  in_scope:\n"
-        "    - http://localhost:3000\n    - 10.0.0.0/24\n"
+        "    - http://localhost:3000\n    - 127.0.0.1\n"
         "safe_mode: true\nenforcement: warn\n", encoding="utf-8"
     )
     scope, assets = load_scope(scope_file)

@@ -89,7 +89,8 @@ def test_cli_reset_password_and_no_default_tenant_password(tmp_path, monkeypatch
     from pentestiq.cli import app
     monkeypatch.chdir(tmp_path)
     r = CliRunner().invoke(app, ["init-tenant", "--username", "owner1"])
-    assert r.exit_code == 0 and "Owner login: owner1 / " in r.output and "p3nt3st" not in r.output
+    assert r.exit_code == 0 and "Owner login: owner1 (password generated)" in r.output
+    assert "p3nt3st" not in r.output and "owner password:" not in r.output     # not on screen
     r = CliRunner().invoke(app, ["reset-password", "owner1", "--password", "brand-new-pw-1"])
     assert r.exit_code == 0 and "Password reset" in r.output
     r = CliRunner().invoke(app, ["reset-password"])
