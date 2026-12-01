@@ -35,6 +35,10 @@ def test_nmap_scan_end_to_end_subprocess(tmp_path, monkeypatch):
 
 def test_nuclei_scan_end_to_end_subprocess(tmp_path, monkeypatch):
     _install_stub(tmp_path, "nuclei", FIX / "nuclei_sample.jsonl", monkeypatch)
+    tdir = tmp_path / "templates"                  # a template set, as a real install has
+    (tdir / "http").mkdir(parents=True)
+    (tdir / "http" / "t.yaml").write_text("id: t\n", encoding="utf-8")
+    monkeypatch.setenv("NUCLEI_TEMPLATES", str(tdir))
     nuclei = NucleiIntegration()
     assert nuclei.is_available() is True
     findings = nuclei.scan(Asset(type=AssetType.INFRA, identifier="http://10.0.0.5"))

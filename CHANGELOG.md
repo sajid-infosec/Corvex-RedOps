@@ -37,6 +37,7 @@ All notable changes to Corvex-RedOps are documented here. This project adheres t
 - The old command name still works for now; it says it was renamed and runs `corvex`.
 
 ### Fixes
+- A scan no longer looks clean when part of it couldn't run. The engagement page lists what was missed: a scanning engine that timed out or failed, a template engine that is missing or has no template set, a crawl that failed, a browser-rendered crawl that couldn't run or finish, and any module whose discovery, checks or validation failed. Notes use the engine's neutral name; details stay in the server log. Optional add-ons the native checks replace are not reported when they simply aren't installed.
 - A scan that fails says why: the reason is kept on the engagement and shown on its page, and the full error goes to the server log. Before, it only showed "failed".
 - A failure to write the audit trail (a full disk, wrong permissions) no longer aborts the scan. It is logged, and the engagement page says how many audit entries were lost and why.
 - Deep Scan: distinct issues on one site (such as "Content-Security-Policy not set" and "Strict-Transport-Security not set") were merged into one finding when added to an engagement, so reports lost all but one; each now stays its own finding. Engagements scanned before this update may show the old merged finding as fixed and the separate ones as new on the next scan.
