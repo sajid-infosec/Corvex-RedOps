@@ -1,23 +1,38 @@
 # Corvex-RedOps lab — intentionally-vulnerable targets for testing the platform.
-# RUN ON AN ISOLATED NETWORK ONLY. Never expose these to the internet.
+# They are reachable from this computer only (127.0.0.1); never publish them on
+# a network or the internet.
 #
 #   cd lab && docker compose up -d
-#   Juice Shop -> http://localhost:3000
-#   DVWA       -> http://localhost:8080   (admin / password; first run: "Create/Reset Database")
+#   practice web shop -> http://localhost:3000
+#   practice web app  -> http://localhost:8081   (admin / password; first run: "Create/Reset Database")
 #
+# Scanning them from a console that runs in Docker (the installer's default):
+# the console container can't reach this computer's 127.0.0.1, so connect it to
+# the lab network once and use the lab's own addresses:
+#
+#   docker network connect corvex-redops-lab corvex-redops-console
+#   targets: http://juice-shop:3000  and  http://dvwa
+#
+# A console started with `corvex serve` (not in Docker) uses the localhost URLs.
+name: corvex-redops-lab
+
 services:
   juice-shop:
     image: bkimminich/juice-shop:latest
-    container_name: ptiq-juice-shop
+    container_name: corvex-lab-juice-shop
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     restart: unless-stopped
 
   dvwa:
     image: vulnerables/web-dvwa:latest
-    container_name: ptiq-dvwa
+    container_name: corvex-lab-dvwa
     ports:
-      - "8080:80"
+      - "127.0.0.1:8081:80"     # 8080 is the console's default port
     restart: unless-stopped
+
+networks:
+  default:
+    name: corvex-redops-lab
 
 # Add more targets here as modules grow (vulnerable WordPress, vuln API, etc.)
