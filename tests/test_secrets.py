@@ -15,7 +15,7 @@ from pentestiq.storage import SqliteEngagementStore, SqliteAuthStore
 from pentestiq.auth.service import AuthService
 
 GHP = "ghp_abcdefghijklmnopqrstuvwxyz0123456789"     # 36 chars
-AKIA = "AKIAIOSFODNN7EXAMPLE"
+AKIA = "AKIAZ7Q4M2XK5R3T6W2P"   # realistic shape; the documented example key is ignored
 STRIPE = "sk_live_51H8xABCdefGHIjklMNOpqrstUVwx"
 PRIVKEY = "-----BEGIN RSA PRIVATE KEY-----"
 

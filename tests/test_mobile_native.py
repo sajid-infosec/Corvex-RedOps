@@ -134,7 +134,7 @@ def _make_apk(with_manifest=True):
             ]))
         # a DEX-like blob carrying a hardcoded AWS key + cleartext URL
         z.writestr("classes.dex", b"dex\n035\x00" +
-                   b"AKIAIOSFODNN7EXAMPLE some junk http://api.internal.example/v1 more")
+                   b"AKIAZ7Q4M2XK5R3T6W2P some junk http://api.internal.example/v1 more")
         z.writestr("META-INF/CERT.RSA", b"....CN=Android Debug, O=Android....")
     return buf.getvalue()
 
@@ -149,7 +149,7 @@ def test_analyze_apk_end_to_end(tmp_path):
     assert "Cleartext (HTTP) endpoints" in titles      # http:// url
     assert "debug certificate" in titles               # debug-signed
     # secrets are redacted, never echoed in full
-    assert all("AKIAIOSFODNN7EXAMPLE" not in (e.description or "")
+    assert all("AKIAZ7Q4M2XK5R3T6W2P" not in (e.description or "")
                for f in fs for e in f.evidence)
 
 
