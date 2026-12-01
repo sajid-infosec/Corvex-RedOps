@@ -905,6 +905,8 @@ enforcement: warn                       # off | warn | block
 `infra`, `web`, `wordpress`, `api`, `mobile`, `desktop`, `network_device`, `firewall`, `hardening`.
 Without a prefix, the type is inferred (URLs/hosts → web, IPs/CIDRs → infra, `.apk`/`.ipa` → mobile, `.exe`/`.dmg`/… → desktop).
 
+**What an entry covers.** An entry authorizes as much as it names: a bare host, domain, `*.wildcard` or CIDR covers every port and scheme on it (subdomains of a domain included); `host:port` covers that port; a URL covers its scheme and port — `https://app.example.com` is port 443 over HTTPS only, so `https://app.example.com:8443` and `http://app.example.com` are out of scope. A path in a URL is not a boundary. Exclusions always apply to the whole host.
+
 **Enforcement modes:**
 
 | Mode | Behavior |

@@ -6,6 +6,7 @@ All notable changes to Corvex-RedOps are documented here. This project adheres t
 ## [Unreleased]
 
 ### Security
+- **Scope entries cover only the port and scheme they name.** A URL entry such as `https://app.example.com` covers HTTPS on port 443 (the scheme's default when no port is written), `host:port` covers that port, and a bare host, domain, `*.wildcard` or CIDR covers every port as before. Until now every entry covered every port and scheme on its host. Exclusions still apply to the whole host. An existing engagement whose scope lists a URL no longer covers other services on that host: add the bare host or `host:port` to keep them in scope.
 - The installer's console listens on 127.0.0.1 by default; `--listen 0.0.0.0` is opt-in, with a one-line warning. The mobile-analysis engine and the local AI runtime no longer publish host ports (`--publish-mobile` publishes the mobile engine on 127.0.0.1).
 - The native install runs the console as the unprivileged `corvex-redops` user under a systemd unit, with its own venv and its data in `/var/lib/corvex-redops` — never as root and never from the checkout.
 - The Docker image runs the console as a non-root user, pins its template engine and subdomain finder by version and SHA-256 (amd64 and arm64), and no longer copies `deploy/.env`, `data/` or a local venv into the image.
