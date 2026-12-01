@@ -47,7 +47,7 @@ scope:
     - infra=127.0.0.1                  # local host
   allowed_actions: [discover, assess, validate_safe]
 safe_mode: true
-enforcement: warn                       # 'block' to hard-enforce scope
+enforcement: block                      # the default; 'warn' only logs out-of-scope targets
 ```
 
 ## 6. Run an engagement + generate a report

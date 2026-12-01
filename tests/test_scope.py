@@ -31,8 +31,8 @@ def test_exclusions_win():
     assert s.is_in_scope("http://shop.example.com") is True
 
 
-def test_default_enforcement_is_warn():
-    assert Scope().enforcement == Enforcement.WARN
+def test_default_enforcement_is_block():
+    assert Scope().enforcement == Enforcement.BLOCK
 
 
 def test_url_form_in_scope_matches():

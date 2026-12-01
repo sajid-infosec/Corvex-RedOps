@@ -3,5 +3,5 @@
 log_level: INFO            # DEBUG | INFO | WARNING | ERROR
 data_dir: ./data          # where engagement data is stored (gitignored)
 max_concurrency: 4        # parallel jobs
-default_enforcement: warn # off | warn | block  (scope file can override)
+default_enforcement: block # off | warn | block  (scope file can override)
 rate_limit_per_host: 10   # requests/sec/host; 0 = unlimited

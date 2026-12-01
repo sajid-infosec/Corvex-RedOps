@@ -9,4 +9,4 @@ scope:
   exclusions: []
   allowed_actions: [discover, assess, validate_safe]
 safe_mode: true
-enforcement: warn              # permissive default; set to "block" to hard-enforce scope
+enforcement: block             # the default; "warn" logs out-of-scope targets and carries on

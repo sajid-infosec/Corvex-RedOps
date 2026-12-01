@@ -689,7 +689,7 @@ scope:
     - infra=127.0.0.1
   allowed_actions: [discover, assess, validate_safe]
 safe_mode: true
-enforcement: warn            # 'block' to hard-enforce scope
+enforcement: block           # the default; 'warn' logs out-of-scope targets and carries on
 YAML
 
 # 4. run the engagement and generate a client-ready report
@@ -898,7 +898,7 @@ scope:
     - admin.example.com                 # never touch these
   allowed_actions: [discover, assess, validate_safe]
 safe_mode: true                         # non-destructive validation only
-enforcement: warn                       # off | warn | block
+enforcement: block                      # off | warn | block (default)
 ```
 
 **Explicit asset typing** — prefix a target with `type=` to force the module:
@@ -912,8 +912,8 @@ Without a prefix, the type is inferred (URLs/hosts → web, IPs/CIDRs → infra,
 | Mode | Behavior |
 |---|---|
 | `off` | No scope checking |
-| `warn` *(default)* | Logs out-of-scope targets but proceeds — permissive |
-| `block` | Hard-blocks anything outside scope |
+| `warn` | Logs out-of-scope targets but proceeds — permissive |
+| `block` *(default)* | Hard-blocks anything outside scope |
 
 **Safe mode:** with `safe_mode: true`, only non-destructive actions run. Intrusive/exploit actions require `safe_mode: false` **and** the action listed in `allowed_actions` (explicit opt-in). A ready-to-copy template lives at [`config/scope.example.yaml`](config/scope.example.yaml).
 
@@ -1145,7 +1145,7 @@ Permissions are keyed like `engagements:write`, `scan:run`, `reports:export`, `d
 log_level: INFO             # DEBUG | INFO | WARNING | ERROR
 data_dir: ./data            # engagements, uploads, audit logs (git-ignored); a local disk, not NFS/SMB
 max_concurrency: 4          # parallel jobs
-default_enforcement: warn   # off | warn | block
+default_enforcement: block  # off | warn | block — used when a scope names none
 rate_limit_per_host: 10     # requests/sec/host (0 = unlimited)
 ```
 
