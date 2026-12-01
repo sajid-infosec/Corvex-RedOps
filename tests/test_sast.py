@@ -72,7 +72,7 @@ def test_scan_source_engine_error(tmp_path):
     def boom(target, config):
         raise RuntimeError("bad rules")
     res = scan_source(str(tmp_path), runner=SemgrepRunner(run_fn=boom))
-    assert res.available is True and res.findings == [] and "semgrep failed" in res.error
+    assert res.available is True and res.findings == [] and "the code-analysis run failed" in res.error
 
 
 # ---- archive safety -----------------------------------------------------
