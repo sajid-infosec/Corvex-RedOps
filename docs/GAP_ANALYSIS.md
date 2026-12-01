@@ -88,7 +88,7 @@ state-generating probe (e.g. login brute-force) is gated behind `allow_active`.
 | `SecurityHeadersCheck` | HSTS/CSP/XCTO/Referrer/Permissions + banner | A05 |
 | `ClickjackingCheck` | `frame-ancestors:*` / missing XFO | A05 |
 | `CorsCheck` | origin reflection with credentials | API8 |
-| `CookieFlagsCheck` | HttpOnly/Secure/SameSite | A05 |
+| `CookieFlagsCheck` | HttpOnly/Secure/SameSite (superseded in full runs by `CookieAuditCheck`, per cookie) | A05 |
 | `HttpMethodsCheck` | dangerous methods via OPTIONS | A05 |
 | `ErrorHandlingCheck` | Java/Python/.NET/SQL stack-trace leakage | A05 |
 | `MassAssignmentCheck` (gated) | privileged-field injection on writes (role/is_admin/verified/balance), confirmed by pre/post read-back diff | API3 |
