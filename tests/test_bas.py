@@ -40,6 +40,8 @@ class FakeHttp(HttpClient):
         hd = {"server": "Apache/2.4.29", "x-powered-by": "PHP/7.2", "set-cookie": "sid=x",
               "allow": "GET, POST, PUT, DELETE, TRACE, OPTIONS"}
         body = "<title>Index of /assets</title>" if "/assets" in url else "<html>page</html>"
+        if "/admin" in url:     # a real admin panel, not the page served for any path
+            body = "<html><h1>Administration</h1><form action='/admin/login'></form></html>"
         return Response(status=200, headers=hd, text=body, elapsed_ms=1, url=url)
 
     def raw_request(self, method, url, headers=None, data=None, allow_redirects=True):
