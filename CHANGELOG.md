@@ -37,6 +37,8 @@ All notable changes to Corvex-RedOps are documented here. This project adheres t
 - The old command name still works for now; it says it was renamed and runs `corvex`.
 
 ### Fixes
+- A scan that fails says why: the reason is kept on the engagement and shown on its page, and the full error goes to the server log. Before, it only showed "failed".
+- A failure to write the audit trail (a full disk, wrong permissions) no longer aborts the scan. It is logged, and the engagement page says how many audit entries were lost and why.
 - Deep Scan: distinct issues on one site (such as "Content-Security-Policy not set" and "Strict-Transport-Security not set") were merged into one finding when added to an engagement, so reports lost all but one; each now stays its own finding. Engagements scanned before this update may show the old merged finding as fixed and the separate ones as new on the next scan.
 - Deep Scan capture proxy: requests sent straight to the listener instead of through it are refused (a web page could otherwise use it as a relay, and a name resolving back to it made it call itself until its connection slots ran out), and chunked bodies are checked strictly and against the memory limit before they are read.
 - Finding validation: the reflected-XSS and SQL-injection validators probe the parameter the finding names (they sent a fixed probe parameter, so a real XSS could be marked a false positive). A finding without a known parameter stays for review instead of being dismissed, a reflection in a non-HTML response is not reported as exploitable, and POST parameters are sent by POST.
