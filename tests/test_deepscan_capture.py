@@ -1,6 +1,6 @@
 """Deep Scan capture-proxy sub-slice: CA export, import-safety, store scan,
-capture status, and the CLI/API surfaces. The live proxy backend (mitmproxy)
-is optional, so tests that need it are skipped when it is absent."""
+capture status, and the CLI/API surfaces. The capture proxy is built in; its
+"backend unavailable" path is simulated so every test runs."""
 from __future__ import annotations
 
 import json
@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
 from corvex_deepscan import FlowStore, import_har, proxy_available
-from corvex_deepscan.proxy import PROXY_INSTALL_HINT, ca, run_proxy
+from corvex_deepscan.proxy import PROXY_INSTALL_HINT, ca
 from pentestiq.api.app import create_app
 from pentestiq.auth.service import AuthService
 from pentestiq.cli import app as cli_app
@@ -69,11 +69,14 @@ def test_capture_status_finds_ca(tmp_path):
     assert st["ca_present"] is True and st["ca_path"].endswith(".pem")
 
 
-@pytest.mark.skipif(proxy_available(), reason="proxy backend installed; degrade path not exercised")
-def test_run_proxy_without_backend_raises():
-    with pytest.raises(RuntimeError) as exc:
-        run_proxy(store_path=":memory:", port=8083)
-    assert "proxy" in str(exc.value).lower()
+def test_capture_status_without_backend(tmp_path, monkeypatch):
+    # The proxy is built in; it can only be unavailable when its crypto library is
+    # missing. Simulate that so the degrade path runs everywhere (no skip).
+    monkeypatch.setattr(ca, "available", lambda: False)
+    assert proxy_available() is False
+    st = capture_status(confdir=str(tmp_path / "conf"))
+    assert st["available"] is False
+    assert st["install_hint"] == PROXY_INSTALL_HINT
 
 
 # --- scan a captured store --------------------------------------------------

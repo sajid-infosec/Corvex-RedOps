@@ -133,19 +133,18 @@ def test_oversized_chunk_refused_before_it_is_buffered(proxy, origin):
     assert _Origin.hits == []
 
 
-@pytest.mark.skipif(EDITION != "community", reason="Community edition layout")
-def test_community_proxy_records_only(tmp_path):
-    assert not (PROXY_DIR / "control.py").exists()
-    assert not (PROXY_DIR / "rules.py").exists()
+def test_proxy_modules_match_the_edition(tmp_path):
+    # One test for both editions (CI on Linux allows no skipped tests).
+    assert EDITION in ("community", "premium"), EDITION
+    has_control = (PROXY_DIR / "control.py").exists()
+    assert has_control == (PROXY_DIR / "rules.py").exists()
+    if EDITION == "premium":
+        assert has_control
+        from corvex_deepscan.proxy import InterceptStore
+        assert InterceptStore is not None
+        return
+    assert not has_control                      # Community records only
     for kw in ({"control_path": str(tmp_path / "c.db")},
                {"rules": [{"target": "request_header", "match": "a", "replace": "b"}]}):
         with pytest.raises(ValueError, match="Premium"):
             CaptureProxy(ProxyConfig(port=0, confdir=str(tmp_path / "ca"), **kw))
-
-
-@pytest.mark.skipif(EDITION != "premium", reason="Premium edition layout")
-def test_premium_proxy_has_operator_modules():
-    assert (PROXY_DIR / "control.py").exists()
-    assert (PROXY_DIR / "rules.py").exists()
-    from corvex_deepscan.proxy import InterceptStore
-    assert InterceptStore is not None

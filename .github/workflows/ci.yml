@@ -55,7 +55,16 @@ jobs:
           python -m pip install ".[api,reports,desktop,dev,ai]"
 
       - name: Test
-        run: python -m pytest -q -rs --timeout=300 --timeout-method=thread --junitxml=pytest.xml
+        run: python -m pytest -q -rs --timeout=300 --timeout-method=thread --junitxml=pytest.xml ${{ runner.os == 'Linux' && '--ignore=tests/netscan/test_raw_creds_probe.py' || '' }}
+
+      # The native network scanner's SYN and ICMP tests need raw sockets (root); they run
+      # here with sudo, under the same no-skip rule, rather than the whole suite as root.
+      - name: Raw-socket scanner tests (root)
+        if: runner.os == 'Linux'
+        run: |
+          sudo env "PATH=$PATH" "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-}" python -m pytest -q -rs -p no:cacheprovider \
+            --timeout=300 --junitxml=pytest-raw.xml tests/netscan/test_raw_creds_probe.py
+          python -c "import xml.etree.ElementTree as ET; r=ET.parse('pytest-raw.xml').getroot(); s=r if r.tag=='testsuite' else r.find('testsuite'); n=int(s.get('skipped',0)); print('skipped:', n); raise SystemExit(1 if n else 0)"
 
       # Linux runs everything; only macOS/Windows may skip (POSIX-only tests, with a reason).
       - name: No skipped tests on Linux

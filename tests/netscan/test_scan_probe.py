@@ -25,8 +25,9 @@ def test_discover_alive_via_open_port():
 
 
 def test_discover_alive_via_refused_port():
-    # a refused port still proves the host is up
-    alive, reason = scan.tcp_ping("127.0.0.1", timeout=1.0, ports=[_closed_port()])
+    # a refused port still proves the host is up. Windows retries a refused connect
+    # and reports it after about 2 s, so this test allows 3 s.
+    alive, reason = scan.tcp_ping("127.0.0.1", timeout=3.0, ports=[_closed_port()])
     assert alive and "refused" in reason
 
 
