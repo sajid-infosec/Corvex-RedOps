@@ -23,7 +23,6 @@
 
 | Package | License | Extra | Note |
 |---|---|---|---|
-| mitmproxy | MIT | `proxy` | TLS/HTTP substrate for the Deep Scan live capture proxy. Optional — HAR import and passive analysis work without it. Permissive. |
 
 The default container image installs only permissively-licensed tools; nmap,
 WPScan and MobSF are expected to be provided by the operator. Corvex-RedOps's own

@@ -45,6 +45,34 @@ def _request_params(req) -> list[tuple[str, str, str]]:
     return out
 
 
+_SENSITIVE = {"password", "passwd", "pwd", "pass", "passphrase", "secret", "client_secret", "token",
+              "access_token", "refresh_token", "id_token", "api_key", "apikey", "api-key", "auth_token",
+              "session", "sessionid", "session_id", "sid", "csrf", "csrf_token", "_csrf", "pin", "otp",
+              "private_key", "authorization", "jwt", "code", "ssn", "card", "cardnumber", "cvv"}
+
+
+def _example(name: str, value: str) -> str:
+    from ..utils import JWT_RE, mask_secret
+    n = name.lower()
+    if n in _SENSITIVE or any(k in n for k in ("pass", "secret", "token", "session", "key")) \
+            or JWT_RE.search(value):
+        return mask_secret(value)
+    return value[:80]
+
+
+_COMMON = {"true", "false", "null", "none", "undefined", "asc", "desc", "json", "html",
+           "index", "default", "en-us", "english", "search", "login", "submit"}
+
+
+def _distinctive(value) -> bool:
+    v = str(value or "")
+    if len(v) < 5 or v.lower() in _COMMON:
+        return False
+    if v.isdigit() and len(v) < 8:
+        return False
+    return any(c.isalpha() for c in v) or len(v) >= 8
+
+
 def build_catalog(flows: list[Flow]) -> dict[str, ParamRecord]:
     catalog: dict[str, ParamRecord] = {}
     for flow in flows:
@@ -57,9 +85,10 @@ def build_catalog(flows: list[Flow]) -> dict[str, ParamRecord]:
             rec.sources.add(source)
             rec.endpoints.add(ep)
             if value and not rec.example:
-                rec.example = value[:80]
-            # passive reflection check
-            if value and len(value) >= 4 and body and value in body:
+                rec.example = _example(leaf, str(value))
+            # passive reflection check — only distinctive values count: a value
+            # like "1", "true" or "en" appears in most pages by coincidence.
+            if body and _distinctive(value) and value in body:
                 rec.reflected_at.add(ep)
     return catalog
 

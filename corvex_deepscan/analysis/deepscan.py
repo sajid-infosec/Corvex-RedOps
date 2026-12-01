@@ -1,23 +1,24 @@
 """Deep Scan orchestrator.
 
-Runs every passive analyzer over the captured flow store and assembles a single
-structured report: attack surface, site map, parameter catalog, discovered
-secrets/credentials, auth/session reconstruction, and passive security findings.
+Runs every passive analyzer over the captured flows and assembles one report:
+attack surface, site map, parameter catalog, credential inventory, auth and
+session reconstruction, and passive security findings. It sends no traffic.
 
-This is the "custom differentiating logic" layer — it correlates what the
-capture engine collected into operator-ready intelligence. It sends no traffic.
+``scope_hosts`` (host globs) limits the analysis to in-scope traffic — browsing
+through the proxy captures third-party requests too (analytics, CDNs) that are
+not the client's to be judged on.
 """
 from __future__ import annotations
 
+import fnmatch
 import time
 from dataclasses import dataclass, field
 
-from ..findings import Finding, SEVERITY_ORDER, dedupe
-from ..models import Flow
+from ..findings import Aggregator, Finding, SEVERITY_ORDER
 from . import auth, params, passive, secrets, sitemap
 
 ENGINE_NAME = "Attack Surface Deep Scan"
-ENGINE_VERSION = "1.0.0"
+ENGINE_VERSION = "2.0.0"
 
 
 @dataclass
@@ -27,6 +28,7 @@ class DeepScanReport:
     generated_at: float = field(default_factory=time.time)
     scope_hosts: list = field(default_factory=list)
     flow_count: int = 0
+    flows_out_of_scope: int = 0
     attack_surface: dict = field(default_factory=dict)
     sitemap: dict = field(default_factory=dict)
     parameters: list = field(default_factory=list)
@@ -38,102 +40,78 @@ class DeepScanReport:
 
     def to_dict(self) -> dict:
         return {
-            "engine": self.engine,
-            "engine_version": self.engine_version,
-            "generated_at": self.generated_at,
-            "scope_hosts": self.scope_hosts,
-            "flow_count": self.flow_count,
-            "attack_surface": self.attack_surface,
-            "sitemap": self.sitemap,
-            "parameters": self.parameters,
-            "reflected_parameters": self.reflected_parameters,
-            "secrets": self.secrets,
-            "auth": self.auth,
-            "findings": self.findings,
+            "engine": self.engine, "engine_version": self.engine_version,
+            "generated_at": self.generated_at, "scope_hosts": self.scope_hosts,
+            "flow_count": self.flow_count, "flows_out_of_scope": self.flows_out_of_scope,
+            "attack_surface": self.attack_surface, "sitemap": self.sitemap,
+            "parameters": self.parameters, "reflected_parameters": self.reflected_parameters,
+            "secrets": self.secrets, "auth": self.auth, "findings": self.findings,
             "severity_counts": self.severity_counts,
         }
 
 
-def _secret_findings(hits) -> list[Finding]:
-    """Promote notable secret hits into findings for the scored list."""
-    out = []
-    label = {
-        "jwt": ("Exposed JSON Web Token in traffic", "high"),
-        "bearer": ("Bearer token present in traffic", "medium"),
-        "basic-auth": ("HTTP Basic credentials transmitted", "high"),
-        "credential-field": ("Credential-bearing field captured", "high"),
-        "high-entropy": ("High-entropy secret-like value captured", "medium"),
-    }
-    for h in hits:
-        if h.kind.startswith("provider:"):
-            prov = h.kind.split(":", 1)[1]
-            out.append(Finding(id=f"exposed-secret-{prov}",
-                               title=f"Exposed {prov.replace('_', ' ')} in traffic",
-                               severity="critical", confidence="firm", category="secret",
-                               location=h.location,
-                               evidence=f"{h.name}={h.masked_value} ({h.where})",
-                               remediation="Rotate the exposed credential; stop transmitting it in this location."))
-        elif h.kind in label:
-            title, sev = label[h.kind]
-            out.append(Finding(id=f"exposed-{h.kind}", title=title, severity=sev,
-                               confidence="firm", category="secret", location=h.location,
-                               evidence=f"{h.name}={h.masked_value} ({h.where})",
-                               remediation="Verify this credential is scoped, short-lived and transmitted only where required."))
-    return out
+def _in_scope(host: str, patterns) -> bool:
+    if not patterns:
+        return True
+    h = (host or "").lower()
+    return any(fnmatch.fnmatch(h, p.lower()) or h == p.lower() for p in patterns)
 
 
-def _reflection_findings(reflected) -> list[Finding]:
-    out = []
+def _reflection_findings(reflected, agg: Aggregator) -> None:
+    from urllib.parse import urlsplit
     for rec in reflected:
-        for ep in rec.reflected_at:
-            out.append(Finding(id="reflected-parameter",
-                               title=f"Parameter '{rec.name}' reflected in response",
-                               severity="low", confidence="tentative", category="surface",
-                               location=ep, passive=True,
-                               evidence=f"Value of '{rec.name}' echoed in response body",
-                               remediation="Passive indicator only — actively test this input for XSS/injection."))
-    return out
+        for ep in sorted(rec.reflected_at):
+            method, _, rest = ep.partition(" ")
+            u = urlsplit(rest or ep)
+            default = (u.scheme == "https" and u.port == 443) or (u.scheme == "http" and u.port == 80)
+            netloc = u.hostname if default or not u.port else f"{u.hostname}:{u.port}"
+            loc = f"{u.scheme}://{netloc}{sitemap.template(u.path)}"
+            agg.add(Finding(id="reflected-parameter",
+                            title=f"Parameter '{rec.name}' is reflected in the response",
+                            severity="info", confidence="tentative", category="surface",
+                            location=loc,
+                            evidence=f"The submitted value of '{rec.name}' appears verbatim in the {method} response",
+                            remediation="Lead only: test this input for XSS / injection with the Repeater or an active scan.",
+                            cwe="CWE-79", owasp="A03:2021", extra={"param": rec.name}), ep)
 
 
 def run(flows, scope_hosts=None) -> DeepScanReport:
     """Run a full Deep Scan over an iterable of Flow objects."""
-    flows = list(flows)
-    report = DeepScanReport(flow_count=len(flows))
+    all_flows = list(flows)
+    patterns = [p for p in (scope_hosts or []) if p]
+    flows_in = [f for f in all_flows if _in_scope(f.request.host, patterns)]
+    report = DeepScanReport(flow_count=len(flows_in),
+                            flows_out_of_scope=len(all_flows) - len(flows_in))
 
-    # attack surface + site map
-    smap = sitemap.build(flows)
+    smap = sitemap.build(flows_in)
     report.sitemap = smap
-    report.scope_hosts = scope_hosts or sorted(smap.keys())
+    report.scope_hosts = patterns or sorted(smap.keys())
     report.attack_surface = {
         "hosts": len(smap),
         "endpoints": sum(h["count"] for h in smap.values()),
+        "endpoint_templates": sum(h.get("templates", h["count"]) for h in smap.values()),
     }
 
-    # parameters + reflection
-    catalog = params.build_catalog(flows)
-    report.parameters = [r.to_dict() for r in
-                         sorted(catalog.values(), key=lambda r: r.name)]
+    catalog = params.build_catalog(flows_in)
+    report.parameters = [r.to_dict() for r in sorted(catalog.values(), key=lambda r: r.name)]
     reflected = params.reflected_params(catalog)
     report.reflected_parameters = [r.to_dict() for r in reflected]
     report.attack_surface["parameters"] = len(catalog)
 
-    # secrets / credentials
-    hits = secrets.scan_all(flows)
+    hits = secrets.scan_all(flows_in)
     report.secrets = [h.to_dict() for h in hits]
+    report.attack_surface["credentials_seen"] = len(hits)
 
-    # auth / sessions
-    auth_summary = auth.analyze(flows)
-    report.auth = auth_summary.to_dict()
+    report.auth = auth.analyze(flows_in).to_dict()
 
-    # findings: passive checks + promoted secrets + reflection
-    all_findings = passive.check_all(flows)
-    all_findings += _secret_findings(hits)
-    all_findings += _reflection_findings(reflected)
-    findings = dedupe(all_findings)
-    report.findings = [f.to_dict() for f in findings]
+    findings = passive.check_all(flows_in)
+    agg = Aggregator()
+    _reflection_findings(reflected, agg)
+    final = sorted(findings + agg.findings(), key=lambda f: (f.rank, f.id), reverse=True)
+    report.findings = [f.to_dict() for f in final]
 
     counts = {k: 0 for k in SEVERITY_ORDER}
-    for f in findings:
+    for f in final:
         counts[f.severity] = counts.get(f.severity, 0) + 1
     report.severity_counts = counts
     return report

@@ -1,9 +1,18 @@
-"""Build a Burp-style site map / attack-surface tree from captured flows."""
+"""Build a site map / attack-surface tree from captured flows."""
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from ..models import Flow
+
+_ID_SEG = re.compile(r"^(?:\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{16,}|[A-Za-z0-9_-]{22,})$", re.I)
+
+
+def template(path: str) -> str:
+    """Collapse identifier-like segments: /users/42/orders/9f86d0... -> /users/{id}/orders/{id}."""
+    segs = [("{id}" if _ID_SEG.match(s) else s) for s in (path or "/").split("/")]
+    return "/".join(segs) or "/"
 
 
 @dataclass
@@ -40,7 +49,8 @@ def build(flows: list[Flow]) -> dict:
     out = {}
     for host, nodes in hosts.items():
         eps = sorted(nodes.values(), key=lambda n: n.path)
-        out[host] = {"count": len(eps), "endpoints": [n.to_dict() for n in eps]}
+        out[host] = {"count": len(eps), "templates": len({template(n.path) for n in eps}),
+                     "endpoints": [n.to_dict() for n in eps]}
     return out
 
 

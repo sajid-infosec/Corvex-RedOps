@@ -147,3 +147,35 @@ def flatten_json(obj, prefix: str = "") -> list[tuple[str, str]]:
     else:
         out.append((prefix, "" if obj is None else str(obj)))
     return out
+
+
+# ----------------------------------------------------------------------------
+# TLS client contexts (capture proxy upstream, Repeater / Intruder)
+# ----------------------------------------------------------------------------
+
+def client_tls_context(verify: bool = True, extra_ca: Optional[str] = None):
+    """TLS client context that verifies the way a browser does.
+
+    * The system trust store is always loaded; ``extra_ca`` (a PEM bundle) adds
+      anchors to it — it does not replace it, so pointing at an internal CA
+      keeps public sites working.
+    * Chain and hostname verification stay on. Python 3.13+ also enables the
+      RFC 5280 strict profile by default (``VERIFY_X509_STRICT``), which rejects
+      certificates browsers accept (for example one without an Authority Key
+      Identifier). That profile is switched off so a site that works in the
+      test browser also works through the engine.
+    * ``verify=False`` returns an unverified context (explicit operator opt-in).
+    """
+    import ssl
+    if not verify:
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        return ctx
+    ctx = ssl.create_default_context()
+    if extra_ca:
+        ctx.load_verify_locations(cafile=extra_ca)
+    strict = getattr(ssl, "VERIFY_X509_STRICT", 0)
+    if strict:
+        ctx.verify_flags &= ~strict
+    return ctx

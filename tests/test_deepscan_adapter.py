@@ -64,7 +64,7 @@ def test_mapping_severity_passthrough_and_confidence_and_category():
     hsts = by_title["Missing HSTS header"]
     assert hsts.severity is Severity.MEDIUM          # passes through unchanged
     assert hsts.confidence is Confidence.HIGH         # certain → high
-    assert hsts.category == "deepscan:config"         # namespaced
+    assert hsts.category == "deepscan:config:missing-hsts"   # namespaced, per rule
     assert hsts.source_tools == [DEEPSCAN_TOOL]
     assert hsts.engagement_id == "E1"
     assert hsts.asset.type is AssetType.WEB
