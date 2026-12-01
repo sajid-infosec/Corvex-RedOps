@@ -158,6 +158,7 @@ def test_api_sast_semgrep_missing_returns_503(ctx, monkeypatch):
         r = c.post("/engagements/upload", headers=H, data={"asset_type": "sast"},
                    files={"file": ("repo.zip", fh, "application/zip")})
     assert r.status_code == 503
+    assert "semgrep" not in r.json()["detail"].lower()      # no third-party tool names in the console
 
 
 # ---- extraction through a symlinked / unresolved destination -----------------

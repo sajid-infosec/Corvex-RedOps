@@ -34,3 +34,10 @@ and a clean licence attestation are tracked on the roadmap.
 For the Premium edition, remove any tool from the shipped image whose license you
 do not intend to comply with, and trim this file to match what is actually
 distributed.
+
+## tree-sitter and grammars (SAST engine parsers)
+
+Used by the native SAST engine (`corvex_sast`) to parse Java, JavaScript/TypeScript, PHP, Go, C# and
+(as a fallback) Python. Installed from PyPI as wheels: py-tree-sitter, tree-sitter-python,
+tree-sitter-java, tree-sitter-javascript, tree-sitter-typescript, tree-sitter-php, tree-sitter-go,
+tree-sitter-c-sharp. License: MIT. Copyright (c) the tree-sitter authors (https://github.com/tree-sitter).
