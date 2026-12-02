@@ -38,6 +38,7 @@ All notable changes to Corvex-RedOps are documented here. This project adheres t
 - The old command name still works for now; it says it was renamed and runs `corvex`.
 
 ### Fixes
+- New API keys start with `cvx_`. Keys issued earlier with `ptiq_` keep working and don't need re-issuing. Temporary folders and the scheduler's thread name no longer use the old product name.
 - The API reference is for signed-in users. `/openapi.json` needs a session or an API key, and `/docs` and `/redoc` load it with the console's session; before, all three were open without signing in. `CORVEX_API_DOCS=off` removes them entirely.
 - `corvex init-tenant` keeps secrets off the command line and the screen. The owner password is prompted for (hidden, asked twice), read with `--password-stdin`, or taken from `CORVEX_TENANT_PASSWORD`; with none of them a strong one is generated. A generated password and the API key are saved to `credentials-<id>.txt` in the data directory, readable only by you, instead of being printed (`--show-secrets` prints them). `--password` still works for existing scripts but is hidden and warns that other users can see it.
 - Every command takes `--data-dir PATH` (or `CORVEX_DATA_DIR`), resolved to an absolute path, and `corvex serve` prints the data directory it uses. Before, the server always used `./data` under the folder it was started from.
