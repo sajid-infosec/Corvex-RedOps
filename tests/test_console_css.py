@@ -20,21 +20,25 @@ def test_every_css_var_used_is_defined():
     assert not missing, f"undefined CSS custom properties used in the console: {missing}"
 
 
-def _light_block(html: str) -> str:
-    start = html.index(':root[data-theme="light"]{')
-    return html[start:html.index("}", start)]
+def _theme_blocks(html: str) -> list[str]:
+    """The default (Mist navy) tokens and the four theme blocks of the design layer. The
+    console has been light only since 2 Dec 2026; the old light/dark switch is gone."""
+    layer = html.split("<!--cv:fonts-->", 1)[1].split("<!--/cv:layer-->", 1)[0]
+    return re.findall(r'\n:root(?:\[data-theme="[a-z]+"\])?\{(.*?)\n?\}', layer, re.S)
 
 
-def test_light_theme_uses_the_brand_blue_not_the_retired_purple():
-    light = _light_block(CONSOLE.read_text(encoding="utf-8")).lower()
-    for retired in ("#9333ea", "#5457e6", "#4f46e5"):
-        assert retired not in light, f"light theme still uses retired accent {retired}"
+def test_themes_use_their_own_accents_not_the_retired_purple():
+    blocks = _theme_blocks(CONSOLE.read_text(encoding="utf-8"))
+    assert len(blocks) == 5
+    for block in blocks:
+        for retired in ("#9333ea", "#5457e6", "#4f46e5"):
+            assert retired not in block.lower(), f"a theme still uses retired accent {retired}"
 
 
-def test_light_theme_active_nav_is_readable():
+def test_active_nav_is_readable():
     html = CONSOLE.read_text(encoding="utf-8")
-    rule = next(l for l in html.splitlines() if ':root[data-theme="light"] .nav a.active{' in l)
-    assert "color:" in rule, "light active nav inherits white text from the dark rule"
+    rule = next(l for l in html.splitlines() if l.startswith(".nav a.active{"))
+    assert "color:var(--acc)" in rule and "background:var(--nav-on)" in rule
 
 
 def test_severity_donut_text_follows_the_theme():

@@ -140,3 +140,15 @@ def test_api_attack_path(ctx):
     assert r["mermaid"].startswith("flowchart")
     assert r["paths"][0]["steps"] and r["paths"][0]["reaches_impact"]
     assert c.get("/engagements/does-not-exist/attack-path", headers=H).status_code == 404
+
+
+def test_svg_keeps_its_natural_size_and_only_shrinks_to_fit():
+    """A short path (one or two boxes) used to stretch to the full card width, blowing the
+    boxes and text up to several times their size. The picture now has its own width and
+    only shrinks on narrow screens."""
+    import re
+    eng = _analyzed([_f("SQLi", "A03:2021", Severity.CRITICAL, ["CWE-89"], loc="/s")])
+    svg = paths_to_svg(build_paths(eng.findings))
+    vb_w = re.search(r'viewBox="0 0 (\d+) \d+"', svg).group(1)
+    assert re.search(r'<svg[^>]* width="%s"' % vb_w, svg)
+    assert "max-width:100%" in svg and "height:auto" in svg
