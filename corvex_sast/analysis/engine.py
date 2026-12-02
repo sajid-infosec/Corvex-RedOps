@@ -1028,6 +1028,11 @@ class Interp:
             fv = self.field_value(obj.typ, e.name, ctx)
             if fv is not None:
                 return fv
+        # a property that holds what the user typed (``txtEmail.Text`` on a form text box)
+        if not obj.tainted and obj.typ and ctx.spec.source_attr is not None:
+            hit = ctx.spec.source_attr(ctx, obj, e.name)
+            if hit:
+                return tainted(Taint(hit[0], hit[1], ctx.module.path, e.loc.line)).replace(typ="string")
         if e.name in ("length", "Length", "Count", "size") and ctx.lang != "python":
             if obj.has_const() and isinstance(obj.const, str):
                 return AV(const=len(obj.const), typ="int")
@@ -1227,7 +1232,7 @@ class Interp:
             if key in self.memo:
                 return self.memo[key]
             self.memo[key] = AV(typ=self.resolve_type(c.fields.get(name), ctx.module))
-            mod = self._module_of(c)
+            mod = self._module_of(c, name)
             sub = Ctx(None, mod or ctx.module, ctx.spec, depth=ctx.depth + 1)
             sub.self_typ = c.qualname
             try:
@@ -1241,16 +1246,17 @@ class Interp:
             self.memo[key] = v
             return v
         if name in c.fields:
-            return AV(typ=self.resolve_type(c.fields[name], self._module_of(c) or ctx.module))
+            return AV(typ=self.resolve_type(c.fields[name], self._module_of(c, name) or ctx.module))
         for b in c.bases:
             r = self.field_value(b, name, ctx, _seen)
             if r is not None:
                 return r
         return None
 
-    def _module_of(self, c):
+    def _module_of(self, c, member=None):
+        path = (getattr(c, "field_files", None) or {}).get(member) or c.file
         for m in self.project.modules:
-            if m.path == c.file:
+            if m.path == path:
                 return m
         return None
 
@@ -1780,6 +1786,14 @@ class Interp:
             if ctx.lang in ("java", "csharp") and ctx.self_typ:
                 ms = P.methods(ctx.self_typ, cs.method, nargs)
                 return [(fn, self._module_of_func(fn)) for fn in ms]
+            # Go calls functions of its own package by bare name, so two packages that both
+            # define ``NewProfile`` must not be merged into one call
+            if ctx.lang == "go" and cs.method in P.by_name:
+                pkg = getattr(m, "package", "") or ""
+                same = [fn for fn in P.by_name[cs.method]
+                        if fn.cls is None and fn.qualname.rsplit(".", 1)[0] == pkg]
+                if same:
+                    return _arity_filter([(fn, self._module_of_func(fn)) for fn in same], nargs)
             if ctx.lang in ("javascript", "typescript", "php", "go") and cs.method in P.by_name:
                 fns = P.by_name[cs.method]
                 if len(fns) <= 3:
@@ -1876,6 +1890,11 @@ class Interp:
         is_py = fn.lang == "python"
         for i, p in enumerate(params):
             if is_py and i == 0 and p.name in ("self", "cls") and fn.cls:
+                vals.append(recv if recv is not None else AV(typ=fn.cls))
+                continue
+            # Go methods list their receiver as the first parameter (``func (p *P) Get(uid)``);
+            # ``p.Get(x)`` binds the receiver there and ``x`` to the next one
+            if i == 0 and fn.meta.get("go_receiver") and fn.cls:
                 vals.append(recv if recv is not None else AV(typ=fn.cls))
                 continue
             if p.name.startswith("**"):

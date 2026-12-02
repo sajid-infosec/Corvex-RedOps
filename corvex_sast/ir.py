@@ -265,6 +265,7 @@ class ClassInfo:
     file: str = ""
     loc: Loc = NOLOC
     annotations: list = field(default_factory=list)
+    field_files: dict = field(default_factory=dict)   # name -> file, for fields merged from another file
 
 
 @dataclass

@@ -91,12 +91,42 @@ def entry_params(interp, f, m):
     return out
 
 
+# Form controls whose properties carry what the user typed or picked. Web Forms controls
+# are posted back by the browser, so they are attacker data; desktop form controls
+# (``System.Windows.Forms`` / WPF) are local input.
+_FORM_INPUTS = {
+    "TextBox": {"Text"},
+    "HiddenField": {"Value"},
+    "DropDownList": {"SelectedValue", "Text"},
+    "ListBox": {"SelectedValue", "Text"},
+    "RadioButtonList": {"SelectedValue", "Text"},
+    "CheckBoxList": {"SelectedValue", "Text"},
+    "HtmlInputText": {"Value"},
+    "HtmlInputHidden": {"Value"},
+    "HtmlInputPassword": {"Value"},
+    "HtmlTextArea": {"Value"},
+    "HtmlSelect": {"Value"},
+    "FileUpload": {"FileName"},
+}
+
+
+def _control_source(ctx, obj, attr):
+    t = re.sub(r"<.*>", "", (obj.typ or "").replace("global::", ""))
+    name = t.rsplit(".", 1)[-1]
+    if attr not in _FORM_INPUTS.get(name, ()):
+        return None
+    if ".Windows." in "." + t:
+        return ("local", f"form field {name}.{attr}")
+    return ("remote", f"web form field {name}.{attr}")
+
+
 SPEC = LangSpec(
     lang="csharp",
     source_objects={
         "Request": ("remote", "HttpRequest"), "HttpContext.Request": ("remote", "HttpRequest"),
         "Context.Request": ("remote", "HttpRequest"), "Page.Request": ("remote", "HttpRequest"),
     },
+    source_attr=_control_source,
     sources=[
         Source(["Random.Next", "Random.NextDouble", "Random.NextBytes", "Random.NextInt64", "System.Random.Next",
                 "Random.Shared.Next"], kind="weakrand", desc="System.Random",

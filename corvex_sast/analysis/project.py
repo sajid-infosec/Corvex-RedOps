@@ -28,7 +28,15 @@ class Project:
         for f in m.functions:
             self.by_qual.setdefault(f.qualname, []).append(f)
             self.by_name.setdefault(f.name, []).append(f)
-        for q, c in m.classes.items():
+        for q, c in list(m.classes.items()):
+            prev = self.classes.get(q)
+            if prev is not None and prev is not c and m.lang in _SPLIT_TYPES:
+                # a C# partial class (page code + designer file) or a Go type whose methods sit
+                # in another file of the package: one type, so its members are merged
+                for b in _merge_class(prev, c):
+                    self.subclasses.setdefault(_simple(b), []).append(prev)
+                m.classes[q] = prev
+                continue
             self.classes[q] = c
             self.classes_by_name.setdefault(c.name, []).append(c)
             for b in c.bases:
@@ -98,6 +106,28 @@ class Project:
 def _simple(name: str) -> str:
     name = re.sub(r"<.*>", "", name or "")
     return name.rsplit(".", 1)[-1]
+
+
+_SPLIT_TYPES = ("csharp", "go")
+
+
+def _merge_class(into: ir.ClassInfo, part: ir.ClassInfo) -> list:
+    """Fold ``part`` (another file's share of the same type) into ``into``; return new bases."""
+    for name, ty in part.fields.items():
+        if name not in into.fields or not into.fields[name]:
+            into.fields[name] = ty
+            into.field_files[name] = part.file
+    for name, init in part.field_inits.items():
+        if name not in into.field_inits:
+            into.field_inits[name] = init
+            into.field_files[name] = part.file
+    for name, fns in part.methods.items():
+        have = into.methods.setdefault(name, [])
+        have.extend(f for f in fns if f not in have)
+    added = [b for b in part.bases if b not in into.bases]
+    into.bases.extend(added)
+    into.annotations.extend(a for a in part.annotations if a not in into.annotations)
+    return added
 
 
 def _by_arity(ms: list, nargs):

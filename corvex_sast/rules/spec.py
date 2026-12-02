@@ -188,6 +188,7 @@ class LangSpec:
     entry_params: Optional[Callable] = None              # (interp, func, module) -> {param: Taint}
     route_return_xss: Optional[Callable] = None          # (func) -> bool : return value is an HTTP body
     clean_attr: Optional[Callable] = None                # (ctx, obj_av, attr) -> True if attr is not attacker data
+    source_attr: Optional[Callable] = None               # (ctx, obj_av, attr) -> (kind, desc) if attr is input
     entry_typ: Optional[str] = None                      # type given to tainted entry parameters without one
     _idx: dict = field(default_factory=dict)
     modelled_types: frozenset = frozenset()
