@@ -101,7 +101,7 @@ def test_svg_and_mermaid_render():
     paths = build_paths(eng.findings)
     svg = paths_to_svg(paths)
     assert svg.startswith("<svg") and svg.rstrip().endswith("</svg>")
-    assert "viewBox" in svg and "IMPACT" in svg or "CROWN JEWEL" in svg
+    assert "viewBox" in svg and ("Impact" in svg or "Crown-jewel asset" in svg)
     mer = paths_to_mermaid(paths)
     assert mer.startswith("flowchart LR") and "T1190" in mer
     assert paths_to_svg([]) == "" and paths_to_mermaid([]) == ""
@@ -152,3 +152,21 @@ def test_svg_keeps_its_natural_size_and_only_shrinks_to_fit():
     vb_w = re.search(r'viewBox="0 0 (\d+) \d+"', svg).group(1)
     assert re.search(r'<svg[^>]* width="%s"' % vb_w, svg)
     assert "max-width:100%" in svg and "height:auto" in svg
+
+
+def test_svg_is_light_with_sentence_case_labels():
+    """The report's attack-path picture matches the light console (2 Dec 2026): pale boxes
+    tinted by severity with dark text, a brand-red route and goal, and labels in sentence
+    case. It used dark navy boxes, white text and capital labels (ATTACKER, ENTRY, IMPACT)."""
+    eng = _analyzed([
+        _f("SQLi", "A03:2021", Severity.CRITICAL, ["CWE-89"], loc="/s"),
+        _f("secret", "A07:2021", Severity.HIGH, ["CWE-798"]),
+    ])
+    svg = paths_to_svg(build_paths(eng.findings))
+    for dark in ("#33415a", "#7a1226", "#4a5a76", "#8aa0bf", "#a11d3a", "rgba(255,255,255"):
+        assert dark not in svg, dark
+    for caps in ("ATTACKER", ">ENTRY<", ">IMPACT<", "CROWN JEWEL"):
+        assert caps not in svg, caps
+    assert "Entry point" in svg and "Attacker route, entry point to impact" in svg
+    assert "#c21f16" in svg                               # brand red route and goal
+    assert 'fill="#ffe4e8"' in svg and 'fill="#be123c"' in svg   # critical step: pale box, crimson text
