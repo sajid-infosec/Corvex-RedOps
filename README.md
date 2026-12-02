@@ -164,7 +164,7 @@ It ships as **both** a free, self-hostable open-source engine **and** a multi-te
 - **Per-host rate limiting** — never accidentally DoS a target.
 
 ### Platform (SaaS layer)
-- **REST API** (FastAPI) with auto-generated OpenAPI docs at `/docs`.
+- **REST API** (FastAPI) with an interactive API reference at `/docs` for signed-in users.
 - **Web console** — create engagements, upload apps/configs, run scans, watch findings, open reports — served at `/`.
 - **Authentication, multi-tenancy & RBAC** — user login (PBKDF2), session tokens, per-tenant API keys (hashed), and four built-in hierarchical roles (`viewer` → `member` → `admin` → `owner`) in Community. **Premium** adds **multi-tenant workspaces** and **fine-grained RBAC**: a permission catalog (`engagements:write`, `scan:run`, `deepscan:operate`, `users:manage`, …) and **custom, per-tenant roles** enforced per-endpoint, with a no-privilege-escalation guard.
 - **Continuous scanning** *(Premium)* — recurring schedules with **diffing** (new / fixed / persisting) and **Slack/webhook notifications**.
@@ -707,7 +707,7 @@ export CORVEX_SECRET_KEY=$(openssl rand -hex 32)   # so logins survive restarts
 corvex serve                                        # http://127.0.0.1:8000
 ```
 
-Then open **http://127.0.0.1:8000** for the console, or **/docs** for interactive API docs.
+Then open **http://127.0.0.1:8000** for the console, or **/docs** for the interactive API reference (sign in to the console first; `CORVEX_API_DOCS=off` removes it).
 A fresh install has **no account and no password**. Open the console and fill in **Create your
 Corvex-RedOps account**: full name, email, username and password (12+ characters, twice); the first
 account becomes the administrator and you're signed in. A console listening beyond 127.0.0.1 also asks
@@ -1157,7 +1157,7 @@ rate_limit_per_host: 10     # requests/sec/host (0 = unlimited)
 
 ## 🔌 REST API Reference
 
-Base URL: `http://<host>:<port>` · Auth: `Authorization: Bearer <token>` **or** `X-API-Key: <key>` · Interactive docs: **`/docs`**
+Base URL: `http://<host>:<port>` · Auth: `Authorization: Bearer <token>` **or** `X-API-Key: <key>` · Interactive reference: **`/docs`** (signed-in users; `/openapi.json` needs a session or API key)
 
 **Auth & tenancy**
 
