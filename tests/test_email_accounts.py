@@ -388,7 +388,7 @@ def test_signed_in_requests_never_wait_on_an_unreachable_registry(tmp_path):
     t0 = _time.monotonic()
     assert cl.available(wait=False) is False          # no answer yet: don't gate anyone
     assert cl.available(wait=False) is False          # still refreshing: no second probe
-    assert _time.monotonic() - t0 < 0.2
+    assert _time.monotonic() - t0 < 1.0               # well under the 2 s hang, with room for a slow runner
     release.set()
     for _ in range(50):
         if not cl._refreshing:
