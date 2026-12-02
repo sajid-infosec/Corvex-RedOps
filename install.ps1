@@ -711,6 +711,7 @@ function Deploy-Native {
   $env:CORVEX_SECRET_KEY = (Get-Content $secretFile -Raw).Trim()
   $env:CORVEX_SETUP_CODE_REQUIRED = $(if (Test-Loopback $Listen) { "0" } else { "1" })
   $env:CORVEX_TRUSTED_PROXIES = Get-TrustedList
+  if (-not $env:CORVEX_INTEL_REFRESH_DAYS) { $env:CORVEX_INTEL_REFRESH_DAYS = "7" }   # known-exploited list, checked daily
   Info "Starting the console on http://$(Get-HealthHost):$Port ..."
   $script:Started = "native"
   $proc = Start-Process -FilePath $corvex -ArgumentList @("serve", "--host", $Listen, "--port", "$Port") `

@@ -56,9 +56,10 @@ services:
       - CORVEX_REGISTRY_URL=${CORVEX_REGISTRY_URL:-https://corvex-redops.com/registry}
       # 1 when the console listens beyond 127.0.0.1 (install.sh --listen): sign-up also asks for the setup code
       - CORVEX_SETUP_CODE_REQUIRED=${CORVEX_SETUP_CODE_REQUIRED:-0}
-      # threat-intel lookups: 1 = never fetch (isolated networks); refresh every N days (0 = only when asked)
+      # threat-intel lookups: 1 = never fetch (isolated networks); refresh the known-exploited and
+      # public-exploit lists when older than N days, checked daily (0 = only when asked)
       - CORVEX_INTEL_OFFLINE=${CORVEX_INTEL_OFFLINE:-0}
-      - CORVEX_INTEL_REFRESH_DAYS=${CORVEX_INTEL_REFRESH_DAYS:-0}
+      - CORVEX_INTEL_REFRESH_DAYS=${CORVEX_INTEL_REFRESH_DAYS:-7}
     ports:
       - "${CORVEX_LISTEN:-127.0.0.1}:${CORVEX_PORT:-8080}:8080"   # Corvex-RedOps API + console (install.sh --listen)
     volumes:
