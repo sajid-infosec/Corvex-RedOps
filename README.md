@@ -354,6 +354,10 @@ console or a scope file enable active testing automatically (governed by the
 Passive probes stay read-only (GET/OPTIONS); traffic-generating probes
 (injection, brute-force, OAST) run under `allow_active`, which is on by default
 for web/API/network targets and one switch away from off.
+Sites whose TLS certificate doesn't verify (self-signed or a private CA) are
+skipped, and the run report says why, unless the engagement turns on
+**Accept self-signed certificates** (`accept_self_signed: true` in a scope file
+or the API); the untrusted certificate is then reported as a finding.
 
 ### Native injection-fuzzing engine
 
