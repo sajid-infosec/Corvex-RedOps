@@ -27,7 +27,7 @@ def test_prepared_for_names_the_client():
 
 def test_prepared_for_without_an_authoriser_says_so_instead_of_naming_the_vendor():
     html = _report(None)
-    i = html.index("Prepared For")
+    i = html.index("Prepared for")
     assert "Not recorded" in html[i:i + 400]
     assert "Corvex-RedOps" not in html[i:i + 200]
 
