@@ -1,362 +1,516 @@
 {
-  "id": "2787c278-cd31-4e3c-a14a-d7991a7aca17",
-  "name": "Example Corp — External Web & Infra Assessment",
-  "scope": {
-    "name": "Example Corp — External Web & Infra Assessment",
-    "authorized_by": "Example Corp CISO (demonstration data)",
-    "in_scope": [
-      "10.0.0.5",
-      "http://10.0.0.5:80"
-    ],
-    "exclusions": [],
-    "allowed_actions": [
-      "discover",
-      "assess",
-      "validate_safe"
-    ],
-    "window": null,
-    "safe_mode": true,
-    "enforcement": "warn"
+ "id": "4b403473-55e3-4e9e-a2e2-ce96fb347a0c",
+ "name": "Acme Corp — external web and API assessment",
+ "scope": {
+  "name": "Acme Corp — external web and API assessment",
+  "authorized_by": "Priya Raman, Head of Security, Acme Corp (fictional)",
+  "in_scope": [
+   "https://shop.acme.example",
+   "https://api.acme.example",
+   "https://portal.acme.example",
+   "https://blog.acme.example",
+   "mail.acme.example"
+  ],
+  "exclusions": [
+   "https://payments.acme.example (third-party processor)"
+  ],
+  "allowed_actions": [
+   "discover",
+   "assess",
+   "validate_safe"
+  ],
+  "window": {
+   "start": "2026-11-10T09:00:00Z",
+   "end": "2026-11-15T17:00:00Z"
   },
-  "assets": [
+  "safe_mode": true,
+  "enforcement": "block"
+ },
+ "assets": [],
+ "findings": [
+  {
+   "id": "fcffbfde-0f02-4d74-9c05-c9240406fb5d",
+   "engagement_id": "4b403473-55e3-4e9e-a2e2-ce96fb347a0c",
+   "asset": {
+    "type": "web",
+    "identifier": "https://shop.acme.example",
+    "label": null,
+    "metadata": {}
+   },
+   "title": "SQL injection, boolean-based, in the product id parameter",
+   "category": "A03:2021",
+   "severity": "critical",
+   "cvss": {
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+    "base_score": 9.8
+   },
+   "confidence": "high",
+   "status": "validated",
+   "source_tools": [
+    "corvex-fuzz"
+   ],
+   "evidence": [
     {
-      "type": "infra",
-      "identifier": "10.0.0.5",
-      "label": null,
-      "metadata": {}
+     "type": "http",
+     "ref": "GET /products?id=7%20AND%201=1 -> 200 OK, 18,432 bytes",
+     "description": "Probe A, true condition"
     },
     {
-      "type": "web",
-      "identifier": "http://10.0.0.5:80",
-      "label": null,
-      "metadata": {}
+     "type": "http",
+     "ref": "GET /products?id=7%20AND%201=2 -> 200 OK, 1,204 bytes",
+     "description": "Probe B, false condition"
     }
-  ],
-  "findings": [
+   ],
+   "validation": {
+    "attempted": true,
+    "method": "safe",
+    "result": "confirmed",
+    "notes": "Boolean inference: only the false condition changes the response. Three of three runs agree. Read-only probes; no data was written."
+   },
+   "remediation": "Use parameterised queries for the product lookup and reject non-numeric ids at the route.",
+   "references": [
+    "CWE-89"
+   ],
+   "location": "GET /products?id=",
+   "first_seen": "2026-12-03T04:02:52.580021Z",
+   "last_seen": "2026-12-03T04:02:52.580022Z",
+   "risk_score": 100.0,
+   "correlation_id": "shop.acme.example",
+   "attack": [
+    "T1190",
+    "T1059"
+   ],
+   "remediated_at": null,
+   "lifecycle": null,
+   "ticket": null,
+   "rule_id": null
+  },
+  {
+   "id": "8bb195a0-fe46-4928-8192-882b9fe0a621",
+   "engagement_id": "4b403473-55e3-4e9e-a2e2-ce96fb347a0c",
+   "asset": {
+    "type": "api",
+    "identifier": "https://api.acme.example",
+    "label": null,
+    "metadata": {}
+   },
+   "title": "Broken object-level authorisation on order records",
+   "category": "API1:2023",
+   "severity": "high",
+   "cvss": {
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+    "base_score": 8.1
+   },
+   "confidence": "high",
+   "status": "validated",
+   "source_tools": [
+    "corvex-checks"
+   ],
+   "evidence": [
     {
-      "id": "ccb457b4-8813-4987-ac15-9a4357280d2e",
-      "engagement_id": "2787c278-cd31-4e3c-a14a-d7991a7aca17",
-      "asset": {
-        "type": "infra",
-        "identifier": "10.0.0.5",
-        "label": null,
-        "metadata": {}
-      },
-      "title": "Open port 22/tcp — ssh (OpenSSH 8.2p1)",
-      "category": "open-port",
-      "severity": "info",
-      "cvss": null,
-      "confidence": "high",
-      "status": "detected",
-      "source_tools": [
-        "nmap"
-      ],
-      "evidence": [
-        {
-          "type": "service",
-          "ref": "10.0.0.5:22/tcp",
-          "description": "OpenSSH 8.2p1"
-        }
-      ],
-      "validation": {
-        "attempted": false,
-        "method": "safe",
-        "result": "not_attempted",
-        "notes": null
-      },
-      "remediation": null,
-      "references": [],
-      "location": "22/tcp",
-      "first_seen": "2026-08-31T09:59:37.823939Z",
-      "last_seen": "2026-08-31T09:59:37.823940Z",
-      "risk_score": 5.5,
-      "correlation_id": "10.0.0.5:22"
-    },
-    {
-      "id": "13e39181-5ebe-4462-b5b5-5a6a3541c3a7",
-      "engagement_id": "2787c278-cd31-4e3c-a14a-d7991a7aca17",
-      "asset": {
-        "type": "infra",
-        "identifier": "10.0.0.5",
-        "label": null,
-        "metadata": {}
-      },
-      "title": "Open port 23/tcp — telnet",
-      "category": "open-port",
-      "severity": "low",
-      "cvss": null,
-      "confidence": "high",
-      "status": "detected",
-      "source_tools": [
-        "nmap"
-      ],
-      "evidence": [
-        {
-          "type": "service",
-          "ref": "10.0.0.5:23/tcp",
-          "description": "telnet"
-        }
-      ],
-      "validation": {
-        "attempted": false,
-        "method": "safe",
-        "result": "not_attempted",
-        "notes": null
-      },
-      "remediation": null,
-      "references": [],
-      "location": "23/tcp",
-      "first_seen": "2026-08-31T09:59:37.823949Z",
-      "last_seen": "2026-08-31T09:59:37.823949Z",
-      "risk_score": 27.5,
-      "correlation_id": "10.0.0.5:23"
-    },
-    {
-      "id": "ea1c8b66-4c86-4508-b924-bdebc5f03e19",
-      "engagement_id": "2787c278-cd31-4e3c-a14a-d7991a7aca17",
-      "asset": {
-        "type": "infra",
-        "identifier": "10.0.0.5",
-        "label": null,
-        "metadata": {}
-      },
-      "title": "Open port 80/tcp — http (nginx 1.18.0)",
-      "category": "open-port",
-      "severity": "info",
-      "cvss": null,
-      "confidence": "high",
-      "status": "detected",
-      "source_tools": [
-        "nmap"
-      ],
-      "evidence": [
-        {
-          "type": "service",
-          "ref": "10.0.0.5:80/tcp",
-          "description": "nginx 1.18.0"
-        }
-      ],
-      "validation": {
-        "attempted": false,
-        "method": "safe",
-        "result": "not_attempted",
-        "notes": null
-      },
-      "remediation": null,
-      "references": [],
-      "location": "80/tcp",
-      "first_seen": "2026-08-31T09:59:37.823955Z",
-      "last_seen": "2026-08-31T09:59:37.823955Z",
-      "risk_score": 5.5,
-      "correlation_id": "10.0.0.5:80"
-    },
-    {
-      "id": "a041834f-d6ab-4144-bab3-7d6dffae7e3a",
-      "engagement_id": "2787c278-cd31-4e3c-a14a-d7991a7aca17",
-      "asset": {
-        "type": "web",
-        "identifier": "http://10.0.0.5:80",
-        "label": null,
-        "metadata": {}
-      },
-      "title": "SQL Injection",
-      "category": "CWE-89",
-      "severity": "high",
-      "cvss": null,
-      "confidence": "high",
-      "status": "validated",
-      "source_tools": [
-        "zap"
-      ],
-      "evidence": [
-        {
-          "type": "http",
-          "ref": "http://10.0.0.5:80/login",
-          "description": "POST SQL error"
-        },
-        {
-          "type": "validation",
-          "ref": "http://10.0.0.5:80/login",
-          "description": "Boolean-based inference: TRUE matched baseline, FALSE diverged (base=(200, 160), true=(200, 160), false=(200, 7))"
-        }
-      ],
-      "validation": {
-        "attempted": true,
-        "method": "safe",
-        "result": "confirmed",
-        "notes": null
-      },
-      "remediation": "Use parameterized queries.",
-      "references": [
-        "https://owasp.org/sqli",
-        "https://cwe.mitre.org/data/definitions/89.html"
-      ],
-      "location": null,
-      "first_seen": "2026-08-31T09:59:37.824364Z",
-      "last_seen": "2026-08-31T09:59:37.824364Z",
-      "risk_score": 94.9,
-      "correlation_id": "10.0.0.5:80"
-    },
-    {
-      "id": "192ba38e-39c2-4eb6-8316-e7aa08919392",
-      "engagement_id": "2787c278-cd31-4e3c-a14a-d7991a7aca17",
-      "asset": {
-        "type": "web",
-        "identifier": "http://10.0.0.5:80",
-        "label": null,
-        "metadata": {}
-      },
-      "title": "X-Content-Type-Options Header Missing",
-      "category": "CWE-16",
-      "severity": "low",
-      "cvss": null,
-      "confidence": "medium",
-      "status": "detected",
-      "source_tools": [
-        "zap"
-      ],
-      "evidence": [
-        {
-          "type": "http",
-          "ref": "http://10.0.0.5:80/",
-          "description": "GET"
-        }
-      ],
-      "validation": {
-        "attempted": false,
-        "method": "safe",
-        "result": "not_attempted",
-        "notes": null
-      },
-      "remediation": "Set the header.",
-      "references": [],
-      "location": null,
-      "first_seen": "2026-08-31T09:59:37.824372Z",
-      "last_seen": "2026-08-31T09:59:37.824372Z",
-      "risk_score": 25.0,
-      "correlation_id": "10.0.0.5:80"
-    },
-    {
-      "id": "12a87b6a-3bc0-4ce2-832b-8d0354631cc8",
-      "engagement_id": "2787c278-cd31-4e3c-a14a-d7991a7aca17",
-      "asset": {
-        "type": "infra",
-        "identifier": "10.0.0.5",
-        "label": null,
-        "metadata": {}
-      },
-      "title": "Example RCE",
-      "category": "CVE-2021-1234",
-      "severity": "critical",
-      "cvss": null,
-      "confidence": "medium",
-      "status": "detected",
-      "source_tools": [
-        "nuclei"
-      ],
-      "evidence": [
-        {
-          "type": "match",
-          "ref": "http://10.0.0.5:80/vuln",
-          "description": "Remote code execution"
-        }
-      ],
-      "validation": {
-        "attempted": false,
-        "method": "safe",
-        "result": "not_attempted",
-        "notes": null
-      },
-      "remediation": null,
-      "references": [
-        "https://nvd.nist.gov/vuln/detail/CVE-2021-1234"
-      ],
-      "location": null,
-      "first_seen": "2026-08-31T09:59:37.824563Z",
-      "last_seen": "2026-08-31T09:59:37.824563Z",
-      "risk_score": 90.0,
-      "correlation_id": "10.0.0.5:80"
-    },
-    {
-      "id": "4d8cdc94-3cda-4353-a50f-d7465c62a774",
-      "engagement_id": "2787c278-cd31-4e3c-a14a-d7991a7aca17",
-      "asset": {
-        "type": "infra",
-        "identifier": "10.0.0.5",
-        "label": null,
-        "metadata": {}
-      },
-      "title": "nginx detected",
-      "category": "tech-detect",
-      "severity": "info",
-      "cvss": null,
-      "confidence": "medium",
-      "status": "detected",
-      "source_tools": [
-        "nuclei"
-      ],
-      "evidence": [
-        {
-          "type": "match",
-          "ref": "http://10.0.0.5:80",
-          "description": null
-        }
-      ],
-      "validation": {
-        "attempted": false,
-        "method": "safe",
-        "result": "not_attempted",
-        "notes": null
-      },
-      "remediation": null,
-      "references": [],
-      "location": null,
-      "first_seen": "2026-08-31T09:59:37.824571Z",
-      "last_seen": "2026-08-31T09:59:37.824571Z",
-      "risk_score": 5.0,
-      "correlation_id": "10.0.0.5:80"
-    },
-    {
-      "id": "a921fa40-5d86-4e0c-b454-51e22e29b4a4",
-      "engagement_id": "2787c278-cd31-4e3c-a14a-d7991a7aca17",
-      "asset": {
-        "type": "infra",
-        "identifier": "10.0.0.5",
-        "label": null,
-        "metadata": {}
-      },
-      "title": "Weak TLS",
-      "category": "weak-tls",
-      "severity": "medium",
-      "cvss": null,
-      "confidence": "medium",
-      "status": "detected",
-      "source_tools": [
-        "nuclei"
-      ],
-      "evidence": [
-        {
-          "type": "match",
-          "ref": "https://10.0.0.5:443",
-          "description": null
-        }
-      ],
-      "validation": {
-        "attempted": false,
-        "method": "safe",
-        "result": "not_attempted",
-        "notes": null
-      },
-      "remediation": null,
-      "references": [
-        "https://example.com/tls"
-      ],
-      "location": null,
-      "first_seen": "2026-08-31T09:59:37.824578Z",
-      "last_seen": "2026-08-31T09:59:37.824578Z",
-      "risk_score": 50.0,
-      "correlation_id": "10.0.0.5:443"
+     "type": "http",
+     "ref": "GET /v2/orders/10442 as test user B -> 200 OK (order belongs to test user A)",
+     "description": "Two test accounts supplied by Acme"
     }
-  ],
-  "created_at": "2026-08-31T09:59:37.823511Z"
+   ],
+   "validation": {
+    "attempted": true,
+    "method": "safe",
+    "result": "confirmed",
+    "notes": "Read one order created by the second test account. No order was changed."
+   },
+   "remediation": "Check that the order's owner matches the caller on every /v2/orders route.",
+   "references": [
+    "CWE-639"
+   ],
+   "location": "GET /v2/orders/{id}",
+   "first_seen": "2026-12-03T04:02:52.580063Z",
+   "last_seen": "2026-12-03T04:02:52.580064Z",
+   "risk_score": 100.0,
+   "correlation_id": "api.acme.example",
+   "attack": [
+    "T1190",
+    "T1078"
+   ],
+   "remediated_at": null,
+   "lifecycle": null,
+   "ticket": null,
+   "rule_id": null
+  },
+  {
+   "id": "d93c7af3-ae06-48d4-9e7c-7e49f255c87a",
+   "engagement_id": "4b403473-55e3-4e9e-a2e2-ce96fb347a0c",
+   "asset": {
+    "type": "web",
+    "identifier": "https://portal.acme.example",
+    "label": null,
+    "metadata": {}
+   },
+   "title": "Default administrator password accepted",
+   "category": "A07:2021",
+   "severity": "critical",
+   "cvss": {
+    "vector": null,
+    "base_score": 9.1
+   },
+   "confidence": "high",
+   "status": "validated",
+   "source_tools": [
+    "corvex-checks"
+   ],
+   "evidence": [
+    {
+     "type": "http",
+     "ref": "POST /admin/login (vendor default credentials) -> 302 /admin/dashboard",
+     "description": "Signed out immediately; no settings viewed"
+    }
+   ],
+   "validation": {
+    "attempted": true,
+    "method": "safe",
+    "result": "confirmed",
+    "notes": "Sign-in succeeded with the vendor default; the session was closed at once."
+   },
+   "remediation": "Set a unique administrator password, enforce MFA and restrict /admin to the VPN.",
+   "references": [
+    "CWE-1392"
+   ],
+   "location": "/admin/login",
+   "first_seen": "2026-12-03T04:02:52.580120Z",
+   "last_seen": "2026-12-03T04:02:52.580120Z",
+   "risk_score": 100.0,
+   "correlation_id": "portal.acme.example",
+   "attack": [
+    "T1110",
+    "T1078",
+    "T1556"
+   ],
+   "remediated_at": null,
+   "lifecycle": null,
+   "ticket": null,
+   "rule_id": null
+  },
+  {
+   "id": "385e006d-164d-4764-b89b-456cb5f3e740",
+   "engagement_id": "4b403473-55e3-4e9e-a2e2-ce96fb347a0c",
+   "asset": {
+    "type": "wordpress",
+    "identifier": "https://blog.acme.example",
+    "label": null,
+    "metadata": {}
+   },
+   "title": "Outdated plugin with a known stored cross-site scripting flaw",
+   "category": "A06:2021",
+   "severity": "high",
+   "cvss": {
+    "vector": null,
+    "base_score": 7.2
+   },
+   "confidence": "high",
+   "status": "detected",
+   "source_tools": [
+    "wpscan"
+   ],
+   "evidence": [],
+   "validation": {
+    "attempted": false,
+    "method": "safe",
+    "result": "not_attempted",
+    "notes": null
+   },
+   "remediation": "Update the plugin to the fixed release, or remove it if it is no longer used.",
+   "references": [
+    "CWE-79"
+   ],
+   "location": "/wp-content/plugins/",
+   "first_seen": "2026-12-03T04:02:52.580144Z",
+   "last_seen": "2026-12-03T04:02:52.580145Z",
+   "risk_score": 82.5,
+   "correlation_id": "blog.acme.example",
+   "attack": [
+    "T1059.007",
+    "T1203",
+    "T1190",
+    "T1068",
+    "T1195"
+   ],
+   "remediated_at": null,
+   "lifecycle": null,
+   "ticket": null,
+   "rule_id": null
+  },
+  {
+   "id": "78cff186-9e52-4e46-ad82-d9b2a4d1dd4b",
+   "engagement_id": "4b403473-55e3-4e9e-a2e2-ce96fb347a0c",
+   "asset": {
+    "type": "api",
+    "identifier": "https://api.acme.example",
+    "label": null,
+    "metadata": {}
+   },
+   "title": "Rate limiting missing on the sign-in endpoint",
+   "category": "API4:2023",
+   "severity": "medium",
+   "cvss": {
+    "vector": null,
+    "base_score": 5.3
+   },
+   "confidence": "high",
+   "status": "validated",
+   "source_tools": [
+    "corvex-checks"
+   ],
+   "evidence": [],
+   "validation": {
+    "attempted": true,
+    "method": "safe",
+    "result": "confirmed",
+    "notes": "50 sign-in attempts in 10 seconds were all processed."
+   },
+   "remediation": "Limit attempts per account and per address, and slow responses after repeated failures.",
+   "references": [
+    "CWE-307"
+   ],
+   "location": "POST /v2/auth/login",
+   "first_seen": "2026-12-03T04:02:52.580169Z",
+   "last_seen": "2026-12-03T04:02:52.580169Z",
+   "risk_score": 67.0,
+   "correlation_id": "api.acme.example",
+   "attack": [
+    "T1110"
+   ],
+   "remediated_at": null,
+   "lifecycle": null,
+   "ticket": null,
+   "rule_id": null
+  },
+  {
+   "id": "d1402ebe-b57a-4477-9fc2-c338cce65f50",
+   "engagement_id": "4b403473-55e3-4e9e-a2e2-ce96fb347a0c",
+   "asset": {
+    "type": "host",
+    "identifier": "mail.acme.example",
+    "label": null,
+    "metadata": {}
+   },
+   "title": "TLS 1.0 and 1.1 still offered",
+   "category": "CWE-326",
+   "severity": "medium",
+   "cvss": {
+    "vector": null,
+    "base_score": 5.3
+   },
+   "confidence": "high",
+   "status": "detected",
+   "source_tools": [
+    "nmap"
+   ],
+   "evidence": [],
+   "validation": {
+    "attempted": false,
+    "method": "safe",
+    "result": "not_attempted",
+    "notes": null
+   },
+   "remediation": "Allow TLS 1.2 and 1.3 only.",
+   "references": [
+    "CWE-326"
+   ],
+   "location": "443/tcp",
+   "first_seen": "2026-12-03T04:02:52.580185Z",
+   "last_seen": "2026-12-03T04:02:52.580186Z",
+   "risk_score": 58.3,
+   "correlation_id": "mail.acme.example",
+   "attack": [],
+   "remediated_at": null,
+   "lifecycle": null,
+   "ticket": null,
+   "rule_id": null
+  },
+  {
+   "id": "0717dbd0-a680-4ce7-8443-6e6dd0ee4d87",
+   "engagement_id": "4b403473-55e3-4e9e-a2e2-ce96fb347a0c",
+   "asset": {
+    "type": "web",
+    "identifier": "https://shop.acme.example",
+    "label": null,
+    "metadata": {}
+   },
+   "title": "Session cookie without the Secure attribute",
+   "category": "A05:2021",
+   "severity": "medium",
+   "cvss": {
+    "vector": null,
+    "base_score": 4.3
+   },
+   "confidence": "high",
+   "status": "detected",
+   "source_tools": [
+    "corvex-checks"
+   ],
+   "evidence": [],
+   "validation": {
+    "attempted": false,
+    "method": "safe",
+    "result": "not_attempted",
+    "notes": null
+   },
+   "remediation": "Add Secure, HttpOnly and SameSite=Lax to the session cookie.",
+   "references": [
+    "CWE-614"
+   ],
+   "location": "Set-Cookie: sid",
+   "first_seen": "2026-12-03T04:02:52.580201Z",
+   "last_seen": "2026-12-03T04:02:52.580202Z",
+   "risk_score": 55.0,
+   "correlation_id": "shop.acme.example",
+   "attack": [
+    "T1190",
+    "T1213"
+   ],
+   "remediated_at": null,
+   "lifecycle": null,
+   "ticket": null,
+   "rule_id": null
+  },
+  {
+   "id": "c0dc0bb9-b06f-4259-82ed-5d00bb2e5aca",
+   "engagement_id": "4b403473-55e3-4e9e-a2e2-ce96fb347a0c",
+   "asset": {
+    "type": "web",
+    "identifier": "https://portal.acme.example",
+    "label": null,
+    "metadata": {}
+   },
+   "title": "Strict-Transport-Security header missing",
+   "category": "A05:2021",
+   "severity": "low",
+   "cvss": {
+    "vector": null,
+    "base_score": 3.1
+   },
+   "confidence": "high",
+   "status": "detected",
+   "source_tools": [
+    "corvex-checks"
+   ],
+   "evidence": [],
+   "validation": {
+    "attempted": false,
+    "method": "safe",
+    "result": "not_attempted",
+    "notes": null
+   },
+   "remediation": "Send Strict-Transport-Security with a max-age of at least one year.",
+   "references": [
+    "CWE-319"
+   ],
+   "location": "/",
+   "first_seen": "2026-12-03T04:02:52.580220Z",
+   "last_seen": "2026-12-03T04:02:52.580221Z",
+   "risk_score": 34.1,
+   "correlation_id": "portal.acme.example",
+   "attack": [
+    "T1557",
+    "T1190",
+    "T1213"
+   ],
+   "remediated_at": null,
+   "lifecycle": null,
+   "ticket": null,
+   "rule_id": null
+  },
+  {
+   "id": "a6041c95-c7d2-4ddc-a1d6-7aebd6abe18c",
+   "engagement_id": "4b403473-55e3-4e9e-a2e2-ce96fb347a0c",
+   "asset": {
+    "type": "api",
+    "identifier": "https://api.acme.example",
+    "label": null,
+    "metadata": {}
+   },
+   "title": "Stack traces returned in error responses",
+   "category": "A05:2021",
+   "severity": "low",
+   "cvss": {
+    "vector": null,
+    "base_score": 3.7
+   },
+   "confidence": "high",
+   "status": "detected",
+   "source_tools": [
+    "corvex-checks"
+   ],
+   "evidence": [],
+   "validation": {
+    "attempted": false,
+    "method": "safe",
+    "result": "not_attempted",
+    "notes": null
+   },
+   "remediation": "Return a generic error body in production and log the detail server-side.",
+   "references": [
+    "CWE-209"
+   ],
+   "location": "POST /v2/cart",
+   "first_seen": "2026-12-03T04:02:52.580234Z",
+   "last_seen": "2026-12-03T04:02:52.580235Z",
+   "risk_score": 40.7,
+   "correlation_id": "api.acme.example",
+   "attack": [
+    "T1190",
+    "T1213"
+   ],
+   "remediated_at": null,
+   "lifecycle": null,
+   "ticket": null,
+   "rule_id": null
+  },
+  {
+   "id": "6c927527-3a62-4837-aa0c-a28ebf5b8199",
+   "engagement_id": "4b403473-55e3-4e9e-a2e2-ce96fb347a0c",
+   "asset": {
+    "type": "web",
+    "identifier": "https://shop.acme.example",
+    "label": null,
+    "metadata": {}
+   },
+   "title": "Server version disclosed in response headers",
+   "category": "A05:2021",
+   "severity": "info",
+   "cvss": null,
+   "confidence": "high",
+   "status": "detected",
+   "source_tools": [
+    "corvex-checks"
+   ],
+   "evidence": [],
+   "validation": {
+    "attempted": false,
+    "method": "safe",
+    "result": "not_attempted",
+    "notes": null
+   },
+   "remediation": "Remove version numbers from the Server header.",
+   "references": [
+    "CWE-200"
+   ],
+   "location": "Server header",
+   "first_seen": "2026-12-03T04:02:52.580245Z",
+   "last_seen": "2026-12-03T04:02:52.580246Z",
+   "risk_score": 5.5,
+   "correlation_id": "shop.acme.example",
+   "attack": [
+    "T1213",
+    "T1190"
+   ],
+   "remediated_at": null,
+   "lifecycle": null,
+   "ticket": null,
+   "rule_id": null
+  }
+ ],
+ "created_at": "2026-12-03T04:02:52.579919Z",
+ "run_error": null,
+ "run_notes": []
 }

@@ -11,7 +11,7 @@
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 [![CI](https://github.com/sajid-infosec/corvex-redops/actions/workflows/ci.yml/badge.svg)](https://github.com/sajid-infosec/corvex-redops/actions/workflows/ci.yml)
-![Scan templates](https://img.shields.io/badge/scan%20templates-18-0ea5e9.svg)
+![Scan templates](https://img.shields.io/badge/scan%20templates-10%20%2B%208%20Premium-0ea5e9.svg)
 <br/>
 ![Self-hosted](https://img.shields.io/badge/self--hosted-air--gappable-0aa.svg)
 ![AI](https://img.shields.io/badge/AI-local%20%26%20private-0ea5e9.svg)
@@ -23,7 +23,7 @@
 
 <br/>
 
-<img src="docs/img/overview.png" alt="Corvex-RedOps console — Overview dashboard" width="90%"/>
+<img src="docs/img/overview.png" alt="The Corvex-RedOps console Overview: how many open findings are proven, and what to do next" width="90%"/>
 
 </div>
 
@@ -165,7 +165,7 @@ It ships as **both** a free, self-hostable open-source engine **and** a multi-te
 
 ### Platform (SaaS layer)
 - **REST API** (FastAPI) with an interactive API reference at `/docs` for signed-in users.
-- **Web console** — create engagements, upload apps/configs, run scans, watch findings, open reports — served at `/`.
+- **Web console** — served at `/`. The **Overview** says in one line how many open findings are proven and lists what to do next; **Findings** ranks every open finding across your engagements by priority; each finding has its proof, a **fix checklist** your team ticks off, and why it ranks where it does; engagements show their attack paths, OWASP and ATT&CK coverage and the client contact the reports are prepared for; **Reports** holds every client report ready to send. **Quick search** (Ctrl K, or ⌘ K on a Mac), five light themes, and pages that work on a phone.
 - **Authentication, multi-tenancy & RBAC** — user login (PBKDF2), session tokens, per-tenant API keys (hashed), and four built-in hierarchical roles (`viewer` → `member` → `admin` → `owner`) in Community. **Premium** adds **multi-tenant workspaces** and **fine-grained RBAC**: a permission catalog (`engagements:write`, `scan:run`, `deepscan:operate`, `users:manage`, …) and **custom, per-tenant roles** enforced per-endpoint, with a no-privilege-escalation guard.
 - **Continuous scanning** *(Premium)* — recurring schedules with **diffing** (new / fixed / persisting) and **Slack/webhook notifications**.
 - **Two report types, four formats** — a **Full Technical Report** (cover page, executive summary, scope, CVSS risk methodology, findings summary, per-finding detail with issue/impact/evidence/PoC/CVSS-vector/CWE/remediation, remediation roadmap, conclusion and OWASP appendices) and a management-facing **Executive Summary** (risk-posture gauge, severity donut, OWASP bar chart, top risks, attack chains, remediation priorities). Both export to **HTML / PDF / DOCX** (full report also Markdown), print-ready with running headers and page numbers, and **compliance mapping** (OWASP / PCI-DSS / ISO 27001 / MITRE ATT&CK). **Per-tenant white-label branding** is **Premium**.
@@ -558,27 +558,36 @@ Pipeline: **scope → scan → normalize → validate → prioritize & correlate
 
 ## 🖼️ Screens & Samples
 
-> Every screenshot is from the current build, seeded with **fictional demo data** — "Acme Corp" and "Northwind Traders" on RFC 2606 `.example` domains and the RFC 5737 `203.0.113.0/24` test range. No real client, host or finding appears in this repository.
+> Every screenshot is from the current build, loaded with **fictional demo data**: Acme Corp, Halden Health, Larkspur Bank and Northwind on RFC 2606 `.example` domains and private address ranges. No real client, host or finding appears in this repository.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/prioritization.png" alt="Engagement dashboard and threat-informed prioritization"/><br/><sub><b>Engagement dashboard</b> — every finding risk-ranked with its OWASP category and ATT&amp;CK techniques, then threat-prioritized: PRP (CVSS × EPSS × CISA KEV), KEV badges and SLA state.</sub></td>
-<td width="50%"><img src="docs/img/inventory.png" alt="Asset inventory and external discovery"/><br/><sub><b>Asset inventory &amp; external discovery</b> — every asset you own, ranked by exposure. A root domain expands into its live external surface in one click.</sub></td>
+<td width="50%"><img src="docs/img/findings.png" alt="Every open finding, highest priority first"/><br/><sub><b>Findings, highest priority first</b> — every open finding across your engagements, ranked by priority (CVSS × EPSS × CISA KEV). Filter by severity, by proven or not yet proven, or to known-exploited flaws.</sub></td>
+<td width="50%"><img src="docs/img/finding.png" alt="A finding with the safe test that proved it"/><br/><sub><b>Proof you can show</b> — the safe test that proved the finding, request by request, what its CVSS score means for this asset, and why it ranks where it does.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/img/attack-path.png" alt="Attack-path graph"/><br/><sub><b>Attack paths</b> — correlated findings chained entry → pivot → impact, with the shortest path to a crown-jewel asset.</sub></td>
-<td width="50%"><img src="docs/img/owasp-coverage.png" alt="OWASP and MITRE ATT&amp;CK coverage"/><br/><sub><b>OWASP &amp; ATT&amp;CK coverage</b> — Web and API Top 10 hit maps, plus the tactics and techniques the findings map to.</sub></td>
+<td width="50%"><img src="docs/img/fix-checklist.png" alt="The fix as a checklist"/><br/><sub><b>Fix checklist</b> — the remediation as steps your team ticks off. Progress is shared with everyone in the workspace; retest when the last step is done.</sub></td>
+<td width="50%"><img src="docs/img/attack-path.png" alt="Attack paths from entry point to impact"/><br/><sub><b>Attack paths</b> — how the findings chain from an entry point to impact, shortest path first. Breaking one step breaks the path.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/img/posture-trend.png" alt="Posture trend"/><br/><sub><b>Continuous exposure</b> — a posture snapshot after every scan: open vs. fixed, new vs. resolved, exposure score and KEV pressure.</sub></td>
-<td width="50%"><img src="docs/img/scan-gallery.png" alt="Scan templates"/><br/><sub><b>18 scan templates</b> — one click per asset class; Corvex-RedOps maps each target to the right engine automatically.</sub></td>
+<td width="50%"><img src="docs/img/engagements.png" alt="The engagements list"/><br/><sub><b>Engagements</b> — every assessment with its status and its open findings by severity, filtered to completed or not yet scanned.</sub></td>
+<td width="50%"><img src="docs/img/reports.png" alt="Reports ready to send"/><br/><sub><b>Reports ready to send</b> — each engagement's technical report and executive summary to view or download as PDF, Word or Markdown, plus SARIF, an SBOM and a read-only client link.</sub></td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/img/owasp-coverage.png" alt="OWASP and ATT&amp;CK coverage"/><br/><sub><b>OWASP &amp; ATT&amp;CK coverage</b> — Web and API Top 10 hit maps for each engagement, and the tactics and techniques its findings map to.</sub></td>
+<td width="50%"><img src="docs/img/inventory.png" alt="Asset inventory"/><br/><sub><b>Asset inventory</b> — every host your scans touched, ranked by exposure, with external discovery from a root domain.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/img/scan-gallery.png" alt="New scan: what are you testing?"/><br/><sub><b>New scan</b> — pick what you are testing and Corvex-RedOps picks the checks. Community covers web apps, APIs, WordPress, mobile apps, networks, dependencies, source code and secrets; cards marked Premium need the Premium edition.</sub></td>
+<td width="50%"><img src="docs/img/quick-search.png" alt="Quick search"/><br/><sub><b>Quick search</b> — press Ctrl K (⌘ K on a Mac) to jump to any finding, engagement or page.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/img/themes.png" alt="Settings: appearance"/><br/><sub><b>Five light themes</b> — Mist navy, White, Periwinkle, Lavender and Sage. The choice follows your account to any computer; severity and proof colours stay the same in every theme.</sub></td>
 <td width="50%"><img src="docs/img/dynamic-kit.png" alt="Dynamic-analysis kit"/><br/><sub><b>Dynamic-analysis kit</b> — runtime-protection detection, instrumentation scripts and a MASVS-aligned test plan for mobile and desktop apps.</sub></td>
-<td width="50%"><img src="docs/img/overview-light.png" alt="Light theme"/><br/><sub><b>Light &amp; dark themes</b> — the whole console, either way.</sub></td>
 </tr>
 <tr>
-<td colspan="2"><b>Also included</b> — a static console preview in <a href="examples/console-preview.html"><code>examples/console-preview.html</code></a>, and a sample client report (HTML / Markdown / <b>PDF</b> / DOCX) in <a href="examples/sample-report/"><code>examples/sample-report/</code></a>. Full-technical <b>and</b> executive-summary report types, white-label branded.</td>
+<td width="50%"><img src="docs/img/phone.png" alt="The Overview and a finding on a phone"/><br/><sub><b>Works on a phone</b> — the Overview and every finding read well at phone width.</sub></td>
+<td width="50%" valign="top"><br/><b>Also included</b><br/><br/>• A sample client report for the fictional Acme Corp engagement: the <b>technical report</b> (HTML / Markdown / <b>PDF</b> / Word) and the <b>executive summary</b> for management (HTML / Markdown / PDF / Word), in <a href="examples/sample-report/"><code>examples/sample-report/</code></a>, with the engagement it was built from.<br/>• Both report types carry your company name, accent colour and footer note from <b>Settings → Report branding</b>.</td>
 </tr>
 </table>
 
@@ -846,34 +855,33 @@ workspace, this one. With Premium, add separate, isolated workspaces by running 
 the server. Self-service **Create workspace** on the sign-in screen is off by default and appears only
 when `CORVEX_ALLOW_REGISTRATION=1` and the plan allows another workspace.
 
-**2 · Scan live targets (web / API / infra).** Go to **New scan → Scan targets**:
-name the engagement, record who authorised it, enter targets one per line (optionally
-prefixed — `web=`, `api=`, `wordpress=`, `infra=`), pick scope enforcement, then
-**Create & open → Run scan**. **Active testing is on by default** for authorised
-targets; tick **Thorough** for a wider crawl and a larger injection budget.
+**2 · Scan live targets (web / API / infra).** Go to **New scan** and pick what you are testing
+(**Web application**, **WordPress**, **Infrastructure** and so on). Under **Targets and scope**, name the
+engagement, record who authorised it, enter targets one per line (optionally prefixed — `web=`, `api=`,
+`wordpress=`, `infra=`), leave scope enforcement on **Block**, then **Launch scan**. **Active testing is on by
+default** for authorised targets; tick **Thorough** for a wider crawl and a larger request budget.
 
-**3 · Test an API.** **New scan → Upload & scan**, asset type **API**: choose the
-OpenAPI/Swagger file, set the **Base URL**, paste an access token. Add a **second
-token + object IDs** to unlock cross-tenant access-control (BOLA) testing, tick
-**Enable active testing** for injection & brute-force (authorised targets only), and
-**Upload & scan**. Endpoints, identities and injection points are derived automatically.
+**3 · Test an API.** **New scan → REST / API**: choose the OpenAPI/Swagger file, set the **Base URL**, paste an
+access token. Add a **second token + object IDs** to unlock cross-tenant access-control (BOLA) testing, tick
+**Enable active testing** for injection & brute-force (authorised targets only), and **Upload & scan**.
+Endpoints, identities and injection points are derived automatically.
 
-**4 · Import a proxy-history capture.** **New scan → Upload & scan**, asset type
-**Proxy history**: choose your proxy/history **XML** export and (optionally) name the
-in-scope hosts. Corvex-RedOps extracts every captured endpoint, parameter and bearer
-token, then runs the active engine against that real surface — ideal for SPAs a
-fresh crawl can't fully map.
+**4 · Import a proxy-history capture.** **New scan → Proxy history import**: choose your proxy-history export and
+(optionally) name the in-scope hosts. Corvex-RedOps extracts every captured endpoint, parameter and bearer
+token, then runs the active engine against that real surface — ideal for SPAs a fresh crawl can't fully map.
 
-**5 · Assess a mobile / desktop app or device config.** Pick the matching asset type
-and upload the file (Android/iOS package, desktop binary, or a network-device /
-firewall / hardening configuration). Analysis starts automatically. For live mobile
-instrumentation, use the **Dynamic kit**.
+**5 · Assess a mobile app.** **New scan → Mobile app**: upload the Android or iOS package. Analysis starts
+automatically. For live mobile instrumentation, use the **Dynamic kit**. Desktop binaries, network-device,
+firewall and hardening configurations and Active Directory exports are Premium.
 
-**6 · Read the results (Dashboard).** Severity tiles and bars give the risk breakdown;
-the **OWASP coverage** grid shows which Web/API Top-10 categories were exercised (red =
-a critical finding); the **findings table** lists risk score, severity, title, location
-and OWASP mapping. **Open report** produces a client-ready report (executive summary,
-evidence, remediation, compliance mapping). The **Report** dropdown offers the **Full technical report** and an **Executive summary** (for management) in HTML, PDF or DOCX.
+**6 · Read the results.** The **Overview** says in one line how many open findings are proven and lists what to
+do next, in order. **Findings** lists every open finding across your engagements, highest priority first; filter by
+severity, by proven or not yet proven, or to known-exploited flaws. Open a finding to see the safe test that proved
+it, what its CVSS score means for that asset and why it ranks where it does. Its **Fix** tab is a checklist your
+team ticks off; when it's done, **Retest the engagement**. Each engagement's page adds its OWASP and ATT&CK
+coverage and the attack paths its findings form. **Reports** holds every engagement's **technical report** (HTML,
+PDF, Word or Markdown) and **executive summary** for management (HTML, PDF or Word), branded from **Settings →
+Report branding**. Press **Ctrl K** (⌘ K on a Mac) to jump to any finding, engagement or page.
 
 **7 · Good practice.** Only scan assets you're authorised to test; use a maintenance
 window for production; re-run engagements to track remediation.
@@ -974,7 +982,7 @@ The **same command** runs any asset type — the module is chosen automatically 
 
 Mobile apps, desktop binaries, and device/firewall/hardening configs are **uploaded**, not referenced by path — the server stores them and runs the analysis.
 
-**Via the web console:** open the console → **New engagement** panel → **Upload & scan a file** → pick the file, choose the type (or leave "auto" for apps/binaries) → the engagement is created and scanned automatically.
+**Via the web console:** **New scan** → pick the card for what you are uploading (for example **Mobile app**) → choose the file → **Upload & scan**. The engagement is created and scanned automatically.
 
 **Via the API:**
 

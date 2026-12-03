@@ -1,132 +1,301 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VAPT Report — Example Corp — External Web &amp; Infra Assessment</title>
-<style>
-  :root { color-scheme: light; }
-  body { font: 15px/1.6 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
-    color:#1f2937; background:#f9fafb; margin:0; padding:0 0 60px; }
-  .wrap { max-width:900px; margin:0 auto; padding:0 24px; }
-  header { background:#0f172a; color:#fff; padding:32px 0; margin-bottom:24px; }
-  header .wrap { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; }
-  header h1 { margin:0; font-size:24px; } header .sub { color:#94a3b8; font-size:13px; }
-  .rating { display:inline-block; background:#7f1d1d; color:#fff; padding:6px 14px;
-    border-radius:6px; font-weight:700; }
-  h2 { border-bottom:2px solid #e5e7eb; padding-bottom:6px; margin-top:32px; }
-  .cards { display:flex; gap:12px; flex-wrap:wrap; margin:16px 0; }
-  .card { background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:14px 18px;
-    text-align:center; min-width:90px; }
-  .card .num { font-size:28px; font-weight:700; } .card .lbl { font-size:12px; color:#6b7280; }
-  .kpis { color:#374151; font-size:14px; margin:8px 0 0; }
-  .finding { background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:16px 18px; margin:14px 0; }
-  .finding h3 { margin:8px 0 4px; font-size:17px; }
-  .fhead { display:flex; align-items:center; gap:10px; font-size:13px; }
-  .fhead .rank { color:#9ca3af; font-weight:700; }
-  .fhead .risk { background:#111827; color:#fff; padding:2px 8px; border-radius:4px; font-weight:600; }
-  .fhead .status { color:#374151; text-transform:uppercase; font-size:11px; letter-spacing:.04em; }
-  .meta { color:#6b7280; font-size:13px; margin-bottom:8px; }
-  .val { background:#ecfdf5; border:1px solid #a7f3d0; padding:6px 10px; border-radius:6px; font-size:13px; margin:6px 0; }
-  .ev ul { margin:4px 0; padding-left:20px; } .ev code, .meta code { background:#f3f4f6; padding:1px 5px; border-radius:3px; font-size:12px; }
-  .rem { margin-top:6px; } .refs { font-size:13px; margin-top:6px; word-break:break-all; }
-  footer { color:#9ca3af; font-size:12px; text-align:center; margin-top:40px; }
-  ul { margin:6px 0; }
-</style></head><body>
-<header><div class="wrap"><h1>VAPT Report — Example Corp — External Web &amp; Infra Assessment</h1>
-  <span class="sub">Corvex-RedOps · 2026-08-31 09:59 UTC</span></div></header>
-<div class="wrap">
-  <h2>Executive Summary</h2>
-  <p>Corvex-RedOps assessed 2 assets for engagement &quot;Example Corp — External Web &amp; Infra Assessment&quot; and identified 8 findings (overall risk rating: Critical). By severity: 1 critical, 1 high, 1 medium, 2 low. 1 finding was safely validated as exploitable through non-destructive checks (including: SQL Injection), removing false-positive doubt. The highest-priority item is &quot;SQL Injection&quot; (high, risk 95) on web:http://10.0.0.5:80.</p>
-  <p><span class="rating" style="background:#7f1d1d">
-    Overall risk: Critical</span></p>
-  <div class="cards"><div class="card"><div class="num" style="color:#7f1d1d">1</div><div class="lbl">Critical</div></div><div class="card"><div class="num" style="color:#b91c1c">1</div><div class="lbl">High</div></div><div class="card"><div class="num" style="color:#c2701c">1</div><div class="lbl">Medium</div></div><div class="card"><div class="num" style="color:#2563eb">2</div><div class="lbl">Low</div></div><div class="card"><div class="num" style="color:#4b5563">3</div><div class="lbl">Info</div></div></div>
-  <div class="kpis">Assets: <b>2</b> · Findings: <b>8</b>
-    · Validated: <b>1</b> · False positives dismissed:
-    <b>0</b> · Attack chains: <b>4</b></div>
-
-  <h2>Scope</h2><p><b>Authorized by:</b> Example Corp CISO (demonstration data)</p><ul><li>10.0.0.5</li><li>http://10.0.0.5:80</li></ul>
-
-  <h2>Methodology</h2>
-  <p>Corvex-RedOps orchestrated its scanning engines, normalized and
-  deduplicated results into one findings model, then applied non-destructive safe-mode
-  validation to confirm exploitability and remove false positives. Findings are prioritized by
-  a blended risk score and correlated into attack chains.</p>
-
-  <h2>Compliance Mapping</h2><p class='muted'>6 of 8 findings map to a recognized framework control (indicative, not a certification).</p><table style='width:100%'><tr><td><b>OWASP Top 10</b></td><td>A05: Security Misconfiguration <span class='muted'>(x4)</span>, A03: Injection <span class='muted'>(x1)</span>, A02: Cryptographic Failures <span class='muted'>(x1)</span></td></tr><tr><td><b>PCI-DSS</b></td><td>1.1.6 <span class='muted'>(x3)</span>, 6.5.1 <span class='muted'>(x1)</span>, 2.2 <span class='muted'>(x1)</span>, 4.1 <span class='muted'>(x1)</span></td></tr><tr><td><b>ISO 27001</b></td><td>A.13.1.1 <span class='muted'>(x3)</span>, A.14.2.5 <span class='muted'>(x1)</span>, A.14.1.2 <span class='muted'>(x1)</span>, A.10.1.1 <span class='muted'>(x1)</span></td></tr><tr><td><b>MITRE ATT&CK</b></td><td>T1046 <span class='muted'>(x3)</span>, T1190 <span class='muted'>(x1)</span>, T1590 <span class='muted'>(x1)</span>, T1040 <span class='muted'>(x1)</span></td></tr></table>
-
-  <h2>Findings (8)</h2>
-  <div class="finding" style="border-left:5px solid #b91c1c">
-      <div class="fhead"><span class="rank">#1</span> <span style="background:#b91c1c;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;text-transform:uppercase">high</span>
-        <span class="risk">risk 95</span>
-        <span class="status">validated</span></div>
-      <h3>SQL Injection</h3>
-      <div class="meta">web:http://10.0.0.5:80 · CWE-89 · chain 10.0.0.5:80
-        · engine: DAST web scanning</div>
-      <div class="val">Validation: safe → <b>confirmed</b></div><div class="ev"><b>Evidence</b><ul><li><code>http://10.0.0.5:80/login</code> — POST SQL error</li><li><code>http://10.0.0.5:80/login</code> — Boolean-based inference: TRUE matched baseline, FALSE diverged (base=(200, 160), true=(200, 160), false=(200, 7))</li></ul></div><div class="rem"><b>Remediation:</b> Use parameterized queries.</div><div class='refs'><b>References:</b> <a href="https://owasp.org/sqli">https://owasp.org/sqli</a>, <a href="https://cwe.mitre.org/data/definitions/89.html">https://cwe.mitre.org/data/definitions/89.html</a>, <a href="https://cwe.mitre.org/data/definitions/89.html">https://cwe.mitre.org/data/definitions/89.html</a></div>
-    </div>
-<div class="finding" style="border-left:5px solid #7f1d1d">
-      <div class="fhead"><span class="rank">#2</span> <span style="background:#7f1d1d;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;text-transform:uppercase">critical</span>
-        <span class="risk">risk 90</span>
-        <span class="status">detected</span></div>
-      <h3>Example RCE</h3>
-      <div class="meta">infra:10.0.0.5 · CVE-2021-1234 · chain 10.0.0.5:80
-        · engine: template-based scanning</div>
-      <div class="ev"><b>Evidence</b><ul><li><code>http://10.0.0.5:80/vuln</code> — Remote code execution</li></ul></div><div class='refs'><b>References:</b> <a href="https://nvd.nist.gov/vuln/detail/CVE-2021-1234">https://nvd.nist.gov/vuln/detail/CVE-2021-1234</a></div>
-    </div>
-<div class="finding" style="border-left:5px solid #c2701c">
-      <div class="fhead"><span class="rank">#3</span> <span style="background:#c2701c;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;text-transform:uppercase">medium</span>
-        <span class="risk">risk 50</span>
-        <span class="status">detected</span></div>
-      <h3>Weak TLS</h3>
-      <div class="meta">infra:10.0.0.5 · weak-tls · chain 10.0.0.5:443
-        · engine: template-based scanning</div>
-      <div class="ev"><b>Evidence</b><ul><li><code>https://10.0.0.5:443</code></li></ul></div><div class='refs'><b>References:</b> <a href="https://example.com/tls">https://example.com/tls</a></div>
-    </div>
-<div class="finding" style="border-left:5px solid #2563eb">
-      <div class="fhead"><span class="rank">#4</span> <span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;text-transform:uppercase">low</span>
-        <span class="risk">risk 28</span>
-        <span class="status">detected</span></div>
-      <h3>Open port 23/tcp — telnet</h3>
-      <div class="meta">infra:10.0.0.5 · open-port · chain 10.0.0.5:23
-        · engine: port &amp; service discovery</div>
-      <div class="ev"><b>Evidence</b><ul><li><code>10.0.0.5:23/tcp</code> — telnet</li></ul></div>
-    </div>
-<div class="finding" style="border-left:5px solid #2563eb">
-      <div class="fhead"><span class="rank">#5</span> <span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;text-transform:uppercase">low</span>
-        <span class="risk">risk 25</span>
-        <span class="status">detected</span></div>
-      <h3>X-Content-Type-Options Header Missing</h3>
-      <div class="meta">web:http://10.0.0.5:80 · CWE-16 · chain 10.0.0.5:80
-        · engine: DAST web scanning</div>
-      <div class="ev"><b>Evidence</b><ul><li><code>http://10.0.0.5:80/</code> — GET</li></ul></div><div class="rem"><b>Remediation:</b> Set the header.</div><div class='refs'><b>References:</b> <a href="https://cwe.mitre.org/data/definitions/16.html">https://cwe.mitre.org/data/definitions/16.html</a></div>
-    </div>
-<div class="finding" style="border-left:5px solid #4b5563">
-      <div class="fhead"><span class="rank">#6</span> <span style="background:#4b5563;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;text-transform:uppercase">info</span>
-        <span class="risk">risk 6</span>
-        <span class="status">detected</span></div>
-      <h3>Open port 22/tcp — ssh (OpenSSH 8.2p1)</h3>
-      <div class="meta">infra:10.0.0.5 · open-port · chain 10.0.0.5:22
-        · engine: port &amp; service discovery</div>
-      <div class="ev"><b>Evidence</b><ul><li><code>10.0.0.5:22/tcp</code> — OpenSSH 8.2p1</li></ul></div>
-    </div>
-<div class="finding" style="border-left:5px solid #4b5563">
-      <div class="fhead"><span class="rank">#7</span> <span style="background:#4b5563;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;text-transform:uppercase">info</span>
-        <span class="risk">risk 6</span>
-        <span class="status">detected</span></div>
-      <h3>Open port 80/tcp — http (nginx 1.18.0)</h3>
-      <div class="meta">infra:10.0.0.5 · open-port · chain 10.0.0.5:80
-        · engine: port &amp; service discovery</div>
-      <div class="ev"><b>Evidence</b><ul><li><code>10.0.0.5:80/tcp</code> — nginx 1.18.0</li></ul></div>
-    </div>
-<div class="finding" style="border-left:5px solid #4b5563">
-      <div class="fhead"><span class="rank">#8</span> <span style="background:#4b5563;color:#fff;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600;text-transform:uppercase">info</span>
-        <span class="risk">risk 5</span>
-        <span class="status">detected</span></div>
-      <h3>nginx detected</h3>
-      <div class="meta">infra:10.0.0.5 · tech-detect · chain 10.0.0.5:80
-        · engine: template-based scanning</div>
-      <div class="ev"><b>Evidence</b><ul><li><code>http://10.0.0.5:80</code></li></ul></div>
-    </div>
-
-  <footer>Authorized use only. Testing performed under an agreed engagement scope. Findings are confidential.<br>
-    Prepared by Corvex-RedOps.</footer>
+<title>Vulnerability Assessment &amp; Penetration Testing Report — Acme Corp — external web and API assessment</title><style>
+  :root{--accent:#0ea5e9;--navy:#0f2744;--ink:#1f2733;--mut:#5b6b82;--line:#dfe5ee;
+    --crit:#b91c1c;--high:#c2410c;--med:#b45309;--low:#2563eb;--info:#475569;--bg:#fff;--soft:#f5f8fc}
+  *{box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{margin:0;font:14px/1.65 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#e9edf3}
+  .page{max-width:900px;margin:22px auto;background:var(--bg);box-shadow:0 6px 30px rgba(0,0,0,.12);padding:56px 60px}
+  h1,h2,h3,h4{color:var(--navy);line-height:1.25}
+  h2.sec{font-size:22px;margin:0 0 4px;padding-bottom:10px;border-bottom:3px solid var(--accent)}
+  .seclabel{font-size:12.5px;color:var(--accent);font-weight:700;margin-top:40px}
+  h3{font-size:16px;margin:22px 0 6px} h4{font-size:14px;margin:18px 0 6px;color:var(--navy)}
+  p{margin:8px 0} a{color:var(--low)} .mut{color:var(--mut)}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12.5px}
+  th{background:var(--navy);color:#fff;text-align:left;padding:9px 11px;font-weight:600;font-size:11.5px}
+  td{border:1px solid var(--line);padding:9px 11px;vertical-align:top}
+  td.nw,th.nw{white-space:nowrap}
+  tr:nth-child(even) td{background:var(--soft)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:5px;color:#fff;font-size:11px;font-weight:700;
+    text-transform:capitalize;white-space:nowrap}
+  .b-critical{background:var(--crit)}.b-high{background:var(--high)}.b-medium{background:var(--med)}
+  .b-low{background:var(--low)}.b-info{background:var(--info)}
+  .tiles{display:flex;gap:10px;margin:16px 0}
+  .tile{flex:1;border:1px solid var(--line);border-radius:10px;padding:14px 10px;text-align:center}
+  .tile .n{font-size:30px;font-weight:800;line-height:1} .tile .l{font-size:12px;color:var(--mut);margin-top:6px}
+  .callout{border-left:5px solid var(--crit);background:#fdf2f2;padding:12px 16px;margin:12px 0;border-radius:0 8px 8px 0}
+  .callout.note{border-left-color:var(--med);background:#fffbeb}
+  .finding{border:1px solid var(--line);border-radius:12px;margin:20px 0;overflow:hidden;break-inside:avoid}
+  .finding .fh{background:var(--navy);color:#fff;padding:14px 18px}
+  .finding .fh .t{font-size:16px;font-weight:700;margin:4px 0 0}
+  .finding .fh .m{font-size:11px;color:#b8c6dc;margin-top:6px}
+  .finding .fb{padding:16px 18px}
+  .code{background:#0b1526;color:#d6e2f5;border-radius:8px;padding:12px 14px;margin:8px 0;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+  .rem{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:6px 0}
+  .rem b{color:var(--navy)}
+  .cover{min-height:88vh;display:flex;flex-direction:column;justify-content:center}
+  .cover .eyebrow{font-size:14px;color:var(--accent);font-weight:700}
+  .cover .cls{display:inline-block;background:var(--crit);color:#fff;font-size:10.5px;font-weight:700;
+    padding:4px 10px;border-radius:4px;margin:22px 0 14px}
+  .cover h1{font-size:40px;margin:0;line-height:1.1} .cover .sub{font-size:19px;color:var(--accent);margin:10px 0 0;font-weight:600}
+  .metagrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 40px;margin-top:44px;border-top:1px solid var(--line);padding-top:26px}
+  .metagrid .k{font-size:12px;color:var(--mut);font-weight:600}
+  .metagrid .v{font-size:14px;font-weight:600;color:var(--navy);margin-top:2px}
+  .metagrid .v.crit{color:var(--crit)}
+  .cover .foot{margin-top:44px;font-size:11px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px}
+  ul.tight{margin:8px 0;padding-left:20px} ul.tight li{margin:3px 0}
+  @media print{
+    body{background:#fff} .page{box-shadow:none;margin:0;max-width:none;padding:0 14mm}
+    .pbreak{break-before:page} .finding{break-inside:avoid}
+    @page{size:A4;margin:20mm 0 18mm;
+      @top-right{content:"Corvex-RedOps, Security Team";font-size:8pt;color:#8a97a8}
+      @bottom-center{content:"CONFIDENTIAL — Restricted Distribution. Page " counter(page) " of " counter(pages);font-size:8pt;color:#8a97a8}}
+  }
+</style></head>
+<body><div class="page">
+<section class="cover">
+      <div class="eyebrow">Corvex-RedOps</div>
+      <div><span class="cls">CONFIDENTIAL — Restricted Distribution</span></div>
+      <h1>Vulnerability Assessment &amp; Penetration Testing Report</h1>
+      <div class="sub">Acme Corp — external web and API assessment</div>
+      <div class="metagrid">
+        <div><div class="k">Prepared for</div><div class="v">Priya Raman, Head of Security, Acme Corp (fictional)</div></div>
+        <div><div class="k">System under test</div><div class="v">Acme Corp — external web and API assessment</div></div>
+        <div><div class="k">Assessment type</div><div class="v">Grey-box / automated VAPT</div></div>
+        <div><div class="k">Methodology</div><div class="v">OWASP Top 10 (2021) + OWASP API Security Top 10 (2023)</div></div>
+        <div><div class="k">Report date</div><div class="v">December 2026</div></div>
+        <div><div class="k">Report version</div><div class="v">1.0, final</div></div>
+        <div><div class="k">Total findings</div><div class="v">10: 2 critical, 2 high, 3 medium, 2 low and 1 informational</div></div>
+        <div><div class="k">Overall risk rating</div><div class="v crit">Critical</div></div>
+        <div><div class="k">Prepared by</div><div class="v">Corvex-RedOps — Security Team</div></div>
+        <div><div class="k">Document ID</div><div class="v">CVX-4B403473</div></div>
+      </div>
+      <div class="foot">Confidential — Restricted Distribution. This document contains sensitive security information; distribution is restricted to authorised personnel only.</div>
+    </section><div class="pbreak"></div>
+<div class="seclabel">Section 1</div><h2 class="sec">Executive Summary</h2>
+      <p>Priya Raman, Head of Security, Acme Corp (fictional) authorised an assessment of https://shop.acme.example, https://api.acme.example, https://portal.acme.example. Corvex-RedOps orchestrated its native scanning engine — crawler, OWASP check engine, injection fuzzer and out-of-band (OAST) collaborator — against the target and normalised the results into a single, de-duplicated findings model. The assessment identified 10 finding(s), with an overall risk posture rated Critical. By severity: 2 critical, 2 high, 3 medium, 2 low, 1 informational.</p>
+      <div class="tiles"><div class="tile"><div class="n" style="color:var(--crit)">2</div><div class="l">Critical</div></div><div class="tile"><div class="n" style="color:var(--high)">2</div><div class="l">High</div></div><div class="tile"><div class="n" style="color:var(--med)">3</div><div class="l">Medium</div></div><div class="tile"><div class="n" style="color:var(--low)">2</div><div class="l">Low</div></div><div class="tile"><div class="n" style="color:var(--info)">1</div><div class="l">Info</div></div></div>
+      <h4>Most severe findings</h4><ul class="tight"><li><b>F-001 — SQL injection, boolean-based, in the product id parameter</b> (CVSS 9.8) — User input reaching this parameter is concatenated into a backend SQL query without parameterisation. A crafted value alters the query&#x27;s logic, allowing an attacker to read, and potentially modify, arbitrary data in the database. Observed: Probe A, true condition.</li><li><b>F-002 — Default administrator password accepted</b> (CVSS 9.1) — The assessment confirmed a security weakness at this location that deviates from secure-design and hardening best practice. Observed: Signed out immediately; no settings viewed.</li><li><b>F-003 — Broken object-level authorisation on order records</b> (CVSS 8.1) — The assessment confirmed a security weakness at this location that deviates from secure-design and hardening best practice. Observed: Two test accounts supplied by Acme.</li></ul>
+      <h4>Critical attack chains</h4><div class="callout"><b>Critical attack chain:</b> SQL injection, boolean-based, in the product id parameter → Session cookie without the Secure attribute → Server version disclosed in response headers <span class="mut">(F-001, F-007, F-010)</span></div><div class="callout"><b>Critical attack chain:</b> Default administrator password accepted → Strict-Transport-Security header missing <span class="mut">(F-002, F-009)</span></div><div class="callout"><b>High attack chain:</b> Broken object-level authorisation on order records → Rate limiting missing on the sign-in endpoint → Stack traces returned in error responses <span class="mut">(F-003, F-005, F-008)</span></div><div class="seclabel pbreak">Section 2</div><h2 class="sec">Engagement Overview &amp; Scope</h2>
+      <h4>Targets in scope</h4><table><tr><th>Host / Endpoint</th></tr><tr><td>https://shop.acme.example</td></tr><tr><td>https://api.acme.example</td></tr><tr><td>https://portal.acme.example</td></tr><tr><td>https://blog.acme.example</td></tr><tr><td>mail.acme.example</td></tr></table>
+      <p class="mut">Scope enforcement: <b>block</b>. Safe mode: <b>on</b>.</p>
+      <h4>Out of scope</h4><table><tr><th>Excluded</th></tr><tr><td>https://payments.acme.example (third-party processor)</td></tr></table><h4>Tools &amp; engines used</h4><table><tr><th>Engine</th><th>Purpose</th></tr><tr><td>Corvex-RedOps injection-fuzzing engine</td><td>Automated discovery, testing and confirmation</td></tr><tr><td>Corvex-RedOps native OWASP check engine</td><td>Automated discovery, testing and confirmation</td></tr><tr><td>WordPress scanning engine</td><td>Automated discovery, testing and confirmation</td></tr><tr><td>Port &amp; service discovery engine</td><td>Automated discovery, testing and confirmation</td></tr></table><div class="seclabel pbreak">Section 3</div><h2 class="sec">Risk Rating Methodology</h2>
+      <p>All findings are rated on CVSS v3.1 severity bands. Each detailed finding carries a base score and vector; scores marked <em>estimated</em> are derived from the severity band where the automated engine did not compute a full vector.</p>
+      <table><tr><th>Rating</th><th>CVSS</th><th>Description</th><th>Response SLA</th></tr><tr><td><span class="badge b-critical">Critical</span></td><td>9.0 – 10.0</td><td>Immediate compromise of confidentiality, integrity, or availability. No prerequisite access typically required; a full exploitation chain is demonstrated or highly likely.</td><td>Immediate — within 24 hours</td></tr><tr><td><span class="badge b-high">High</span></td><td>7.0 – 8.9</td><td>Significant impact to multiple users or components. Exploitation needs only minimal conditions; direct business impact is confirmed.</td><td>This sprint — within 7 days</td></tr><tr><td><span class="badge b-medium">Medium</span></td><td>4.0 – 6.9</td><td>Moderate impact, often requiring specific conditions or chaining with other weaknesses. The risk is real but exploitation is less straightforward.</td><td>Next sprint — within 30 days</td></tr><tr><td><span class="badge b-low">Low</span></td><td>0.1 – 3.9</td><td>Limited impact. Configuration or informational issues that reduce defence-in-depth or assist an attacker during reconnaissance.</td><td>Backlog — within 90 days</td></tr><tr><td><span class="badge b-info">Informational</span></td><td>0.0</td><td>Observations with no directly confirmed exploitability. Noted for completeness and to guide future testing cycles.</td><td>Backlog / next assessment</td></tr></table><div class="seclabel pbreak">Section 4</div><h2 class="sec">Summary of Findings</h2>
+      <table><tr><th>ID</th><th>Title</th><th>Severity</th><th>CVSS</th><th>OWASP</th><th>CWE</th><th>Status</th></tr><tr><td class="nw">F-001</td><td>SQL injection, boolean-based, in the product id parameter</td><td><span class="badge b-critical">Critical</span></td><td>9.8</td><td class="nw">A03:2021</td><td class="nw">CWE-89</td><td>validated</td></tr><tr><td class="nw">F-002</td><td>Default administrator password accepted</td><td><span class="badge b-critical">Critical</span></td><td>9.1</td><td class="nw">A07:2021</td><td class="nw">CWE-1392</td><td>validated</td></tr><tr><td class="nw">F-003</td><td>Broken object-level authorisation on order records</td><td><span class="badge b-high">High</span></td><td>8.1</td><td class="nw">API1:2023</td><td class="nw">CWE-639</td><td>validated</td></tr><tr><td class="nw">F-004</td><td>Outdated plugin with a known stored cross-site scripting flaw</td><td><span class="badge b-high">High</span></td><td>7.2</td><td class="nw">A06:2021</td><td class="nw">CWE-79</td><td>detected</td></tr><tr><td class="nw">F-005</td><td>Rate limiting missing on the sign-in endpoint</td><td><span class="badge b-medium">Medium</span></td><td>5.3</td><td class="nw">API4:2023</td><td class="nw">CWE-307</td><td>validated</td></tr><tr><td class="nw">F-006</td><td>TLS 1.0 and 1.1 still offered</td><td><span class="badge b-medium">Medium</span></td><td>5.3</td><td class="nw">-</td><td class="nw">CWE-326</td><td>detected</td></tr><tr><td class="nw">F-007</td><td>Session cookie without the Secure attribute</td><td><span class="badge b-medium">Medium</span></td><td>4.3</td><td class="nw">A05:2021</td><td class="nw">CWE-614</td><td>detected</td></tr><tr><td class="nw">F-008</td><td>Stack traces returned in error responses</td><td><span class="badge b-low">Low</span></td><td>3.7</td><td class="nw">A05:2021</td><td class="nw">CWE-209</td><td>detected</td></tr><tr><td class="nw">F-009</td><td>Strict-Transport-Security header missing</td><td><span class="badge b-low">Low</span></td><td>3.1</td><td class="nw">A05:2021</td><td class="nw">CWE-319</td><td>detected</td></tr><tr><td class="nw">F-010</td><td>Server version disclosed in response headers</td><td><span class="badge b-info">Informational</span></td><td>0.0</td><td class="nw">A05:2021</td><td class="nw">CWE-200</td><td>detected</td></tr></table><div class="seclabel pbreak">Section 5</div><h2 class="sec">Detailed Findings</h2><div class="finding">
+          <div class="fh"><span class="badge b-critical">Critical</span>
+            <div class="t">F-001 — SQL injection, boolean-based, in the product id parameter</div>
+            <div class="m">CVSS 9.8, CWE-89, OWASP A03:2021. Status: validated. Confidence: high.</div>
+          </div>
+          <div class="fb">
+            <table>
+              <tr><th style="width:170px">Affected endpoint</th><td>GET /products?id=</td></tr>
+              <tr><th>CVSS v3.1 vector</th><td>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</td></tr>
+              <tr><th>CWE</th><td>CWE-89 — SQL Injection</td></tr>
+              <tr><th>OWASP</th><td>A03:2021 — Injection</td></tr>
+            </table>
+            <h4>Issue details</h4><p>User input reaching this parameter is concatenated into a backend SQL query without parameterisation. A crafted value alters the query&#x27;s logic, allowing an attacker to read, and potentially modify, arbitrary data in the database. Observed: Probe A, true condition.</p>
+            <h4>Impact</h4><p>Full read (and possibly write) access to the backing database — mass disclosure of records, and, where the DB user has write privileges, tampering or destruction of data.</p>
+            <h4>HTTP evidence</h4><div class="code">GET /products?id=7%20AND%201=1 -&gt; 200 OK, 18,432 bytes
+Probe A, true condition</div><h4>HTTP evidence</h4><div class="code">GET /products?id=7%20AND%201=2 -&gt; 200 OK, 1,204 bytes
+Probe B, false condition</div>
+            <h4>Remediation</h4><div class="rem"><b>Recommended fix:</b> Use parameterised queries for the product lookup and reject non-numeric ids at the route.</div><div class="rem"><b>Hardening:</b> Apply least-privilege to the database account and add a WAF rule for common injection patterns.</div><div class="rem"><b>Strategic:</b> Introduce SAST in CI to catch dynamically-built SQL before deployment.</div>
+            <h4>References</h4><ul class='tight'><li><a href="CWE-89">CWE-89</a></li></ul>
+          </div></div><div class="finding">
+          <div class="fh"><span class="badge b-critical">Critical</span>
+            <div class="t">F-002 — Default administrator password accepted</div>
+            <div class="m">CVSS 9.1, CWE-1392, OWASP A07:2021. Status: validated. Confidence: high.</div>
+          </div>
+          <div class="fb">
+            <table>
+              <tr><th style="width:170px">Affected endpoint</th><td>/admin/login</td></tr>
+              <tr><th>CVSS v3.1 vector</th><td>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N</td></tr>
+              <tr><th>CWE</th><td>CWE-1392</td></tr>
+              <tr><th>OWASP</th><td>A07:2021 — Identification &amp; Authentication Failures</td></tr>
+            </table>
+            <h4>Issue details</h4><p>The assessment confirmed a security weakness at this location that deviates from secure-design and hardening best practice. Observed: Signed out immediately; no settings viewed.</p>
+            <h4>Impact</h4><p>Weakened security posture that, alone or combined with other findings, can be leveraged by an attacker.</p>
+            <h4>HTTP evidence</h4><div class="code">POST /admin/login (vendor default credentials) -&gt; 302 /admin/dashboard
+Signed out immediately; no settings viewed</div>
+            <h4>Remediation</h4><div class="rem"><b>Recommended fix:</b> Set a unique administrator password, enforce MFA and restrict /admin to the VPN.</div>
+            <h4>References</h4><ul class='tight'><li><a href="CWE-1392">CWE-1392</a></li></ul>
+          </div></div><div class="finding">
+          <div class="fh"><span class="badge b-high">High</span>
+            <div class="t">F-003 — Broken object-level authorisation on order records</div>
+            <div class="m">CVSS 8.1, CWE-639, OWASP API1:2023. Status: validated. Confidence: high.</div>
+          </div>
+          <div class="fb">
+            <table>
+              <tr><th style="width:170px">Affected endpoint</th><td>GET /v2/orders/{id}</td></tr>
+              <tr><th>CVSS v3.1 vector</th><td>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N</td></tr>
+              <tr><th>CWE</th><td>CWE-639 — Authorization Bypass Through User-Controlled Key (IDOR/BOLA)</td></tr>
+              <tr><th>OWASP</th><td>API1:2023 — Broken Object Level Authorization</td></tr>
+            </table>
+            <h4>Issue details</h4><p>The assessment confirmed a security weakness at this location that deviates from secure-design and hardening best practice. Observed: Two test accounts supplied by Acme.</p>
+            <h4>Impact</h4><p>Weakened security posture that, alone or combined with other findings, can be leveraged by an attacker.</p>
+            <h4>HTTP evidence</h4><div class="code">GET /v2/orders/10442 as test user B -&gt; 200 OK (order belongs to test user A)
+Two test accounts supplied by Acme</div>
+            <h4>Remediation</h4><div class="rem"><b>Recommended fix:</b> Check that the order&#x27;s owner matches the caller on every /v2/orders route.</div>
+            <h4>References</h4><ul class='tight'><li><a href="CWE-639">CWE-639</a></li></ul>
+          </div></div><div class="finding">
+          <div class="fh"><span class="badge b-high">High</span>
+            <div class="t">F-004 — Outdated plugin with a known stored cross-site scripting flaw</div>
+            <div class="m">CVSS 7.2, CWE-79, OWASP A06:2021. Status: detected. Confidence: high.</div>
+          </div>
+          <div class="fb">
+            <table>
+              <tr><th style="width:170px">Affected endpoint</th><td>/wp-content/plugins/</td></tr>
+              <tr><th>CVSS v3.1 vector</th><td>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:N</td></tr>
+              <tr><th>CWE</th><td>CWE-79 — Cross-site Scripting (XSS)</td></tr>
+              <tr><th>OWASP</th><td>A06:2021 — Vulnerable &amp; Outdated Components</td></tr>
+            </table>
+            <h4>Issue details</h4><p>Attacker-controlled input is reflected into the response without contextual output encoding, so injected markup and script execute in the victim&#x27;s browser in the application&#x27;s origin.</p>
+            <h4>Impact</h4><p>Session hijacking, credential theft, and actions performed as the victim within the application.</p>
+            
+            <h4>Remediation</h4><div class="rem"><b>Recommended fix:</b> Update the plugin to the fixed release, or remove it if it is no longer used.</div><div class="rem"><b>Hardening:</b> Deploy a strict Content-Security-Policy and set HttpOnly on session cookies.</div>
+            <h4>References</h4><ul class='tight'><li><a href="CWE-79">CWE-79</a></li></ul>
+          </div></div><div class="finding">
+          <div class="fh"><span class="badge b-medium">Medium</span>
+            <div class="t">F-005 — Rate limiting missing on the sign-in endpoint</div>
+            <div class="m">CVSS 5.3, CWE-307, OWASP API4:2023. Status: validated. Confidence: high.</div>
+          </div>
+          <div class="fb">
+            <table>
+              <tr><th style="width:170px">Affected endpoint</th><td>POST /v2/auth/login</td></tr>
+              <tr><th>CVSS v3.1 vector</th><td>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N</td></tr>
+              <tr><th>CWE</th><td>CWE-307 — Improper Restriction of Excessive Authentication Attempts</td></tr>
+              <tr><th>OWASP</th><td>API4:2023 — Unrestricted Resource Consumption</td></tr>
+            </table>
+            <h4>Issue details</h4><p>A sensitive operation has no rate limiting or lockout, so it can be brute-forced or abused at machine speed.</p>
+            <h4>Impact</h4><p>Account takeover through brute force, OTP guessing, or resource exhaustion / denial of service.</p>
+            
+            <h4>Remediation</h4><div class="rem"><b>Recommended fix:</b> Limit attempts per account and per address, and slow responses after repeated failures.</div><div class="rem"><b>Hardening:</b> Introduce CAPTCHA / step-up authentication for sensitive flows.</div>
+            <h4>References</h4><ul class='tight'><li><a href="CWE-307">CWE-307</a></li></ul>
+          </div></div><div class="finding">
+          <div class="fh"><span class="badge b-medium">Medium</span>
+            <div class="t">F-006 — TLS 1.0 and 1.1 still offered</div>
+            <div class="m">CVSS 5.3, CWE-326, OWASP -. Status: detected. Confidence: high.</div>
+          </div>
+          <div class="fb">
+            <table>
+              <tr><th style="width:170px">Affected endpoint</th><td>443/tcp</td></tr>
+              <tr><th>CVSS v3.1 vector</th><td>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N</td></tr>
+              <tr><th>CWE</th><td>CWE-326</td></tr>
+              <tr><th>OWASP</th><td>-</td></tr>
+            </table>
+            <h4>Issue details</h4><p>The assessment confirmed a security weakness at this location that deviates from secure-design and hardening best practice.</p>
+            <h4>Impact</h4><p>Weakened security posture that, alone or combined with other findings, can be leveraged by an attacker.</p>
+            
+            <h4>Remediation</h4><div class="rem"><b>Recommended fix:</b> Allow TLS 1.2 and 1.3 only.</div>
+            <h4>References</h4><ul class='tight'><li><a href="CWE-326">CWE-326</a></li></ul>
+          </div></div><div class="finding">
+          <div class="fh"><span class="badge b-medium">Medium</span>
+            <div class="t">F-007 — Session cookie without the Secure attribute</div>
+            <div class="m">CVSS 4.3, CWE-614, OWASP A05:2021. Status: detected. Confidence: high.</div>
+          </div>
+          <div class="fb">
+            <table>
+              <tr><th style="width:170px">Affected endpoint</th><td>Set-Cookie: sid</td></tr>
+              <tr><th>CVSS v3.1 vector</th><td>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N</td></tr>
+              <tr><th>CWE</th><td>CWE-614</td></tr>
+              <tr><th>OWASP</th><td>A05:2021 — Security Misconfiguration</td></tr>
+            </table>
+            <h4>Issue details</h4><p>A session cookie is set without the flags (HttpOnly / Secure / SameSite) that protect it from theft and cross-site misuse.</p>
+            <h4>Impact</h4><p>Session theft via script access or cleartext transmission, leading to account takeover.</p>
+            
+            <h4>Remediation</h4><div class="rem"><b>Recommended fix:</b> Add Secure, HttpOnly and SameSite=Lax to the session cookie.</div>
+            <h4>References</h4><ul class='tight'><li><a href="CWE-614">CWE-614</a></li></ul>
+          </div></div><div class="finding">
+          <div class="fh"><span class="badge b-low">Low</span>
+            <div class="t">F-008 — Stack traces returned in error responses</div>
+            <div class="m">CVSS 3.7, CWE-209, OWASP A05:2021. Status: detected. Confidence: high.</div>
+          </div>
+          <div class="fb">
+            <table>
+              <tr><th style="width:170px">Affected endpoint</th><td>POST /v2/cart</td></tr>
+              <tr><th>CVSS v3.1 vector</th><td>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N</td></tr>
+              <tr><th>CWE</th><td>CWE-209 — Information Exposure Through an Error Message</td></tr>
+              <tr><th>OWASP</th><td>A05:2021 — Security Misconfiguration</td></tr>
+            </table>
+            <h4>Issue details</h4><p>The application returns verbose errors or stack traces on malformed input, leaking framework, path and dependency details useful to an attacker.</p>
+            <h4>Impact</h4><p>Information that accelerates targeted attacks and reveals the internal technology stack.</p>
+            
+            <h4>Remediation</h4><div class="rem"><b>Recommended fix:</b> Return a generic error body in production and log the detail server-side.</div>
+            <h4>References</h4><ul class='tight'><li><a href="CWE-209">CWE-209</a></li></ul>
+          </div></div><div class="finding">
+          <div class="fh"><span class="badge b-low">Low</span>
+            <div class="t">F-009 — Strict-Transport-Security header missing</div>
+            <div class="m">CVSS 3.1, CWE-319, OWASP A05:2021. Status: detected. Confidence: high.</div>
+          </div>
+          <div class="fb">
+            <table>
+              <tr><th style="width:170px">Affected endpoint</th><td>/</td></tr>
+              <tr><th>CVSS v3.1 vector</th><td>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N</td></tr>
+              <tr><th>CWE</th><td>CWE-319 — Cleartext Transmission of Sensitive Information</td></tr>
+              <tr><th>OWASP</th><td>A05:2021 — Security Misconfiguration</td></tr>
+            </table>
+            <h4>Issue details</h4><p>One or more HTTP security headers that harden the application against common browser-side attacks are missing, weakening defence-in-depth.</p>
+            <h4>Impact</h4><p>Reduced resilience to XSS, clickjacking and downgrade attacks; increases the impact of other findings.</p>
+            
+            <h4>Remediation</h4><div class="rem"><b>Recommended fix:</b> Send Strict-Transport-Security with a max-age of at least one year.</div>
+            <h4>References</h4><ul class='tight'><li><a href="CWE-319">CWE-319</a></li></ul>
+          </div></div><div class="finding">
+          <div class="fh"><span class="badge b-info">Informational</span>
+            <div class="t">F-010 — Server version disclosed in response headers</div>
+            <div class="m">CVSS 0.0 (estimated), CWE-200, OWASP A05:2021. Status: detected. Confidence: high.</div>
+          </div>
+          <div class="fb">
+            <table>
+              <tr><th style="width:170px">Affected endpoint</th><td>Server header</td></tr>
+              <tr><th>CVSS v3.1 vector</th><td>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N</td></tr>
+              <tr><th>CWE</th><td>CWE-200 — Exposure of Sensitive Information</td></tr>
+              <tr><th>OWASP</th><td>A05:2021 — Security Misconfiguration</td></tr>
+            </table>
+            <h4>Issue details</h4><p>The server discloses its product and version in banners/headers, helping an attacker map the stack to known vulnerabilities.</p>
+            <h4>Impact</h4><p>Faster, more targeted exploitation of known component vulnerabilities.</p>
+            
+            <h4>Remediation</h4><div class="rem"><b>Recommended fix:</b> Remove version numbers from the Server header.</div>
+            <h4>References</h4><ul class='tight'><li><a href="CWE-200">CWE-200</a></li></ul>
+          </div></div><div class="seclabel pbreak">Section 6</div><h2 class="sec">Remediation Roadmap</h2><h3>P0 — Critical (24h)</h3><table><tr><th>ID</th><th>Action</th><th>Target</th></tr><tr><td>F-001</td><td>Use parameterised queries for the product lookup and reject non-numeric ids at the route.</td><td>Immediate — within 24 hours</td></tr><tr><td>F-002</td><td>Set a unique administrator password, enforce MFA and restrict /admin to the VPN.</td><td>Immediate — within 24 hours</td></tr></table><h3>P1 — High (this sprint)</h3><table><tr><th>ID</th><th>Action</th><th>Target</th></tr><tr><td>F-003</td><td>Check that the order&#x27;s owner matches the caller on every /v2/orders route.</td><td>This sprint — within 7 days</td></tr><tr><td>F-004</td><td>Update the plugin to the fixed release, or remove it if it is no longer used.</td><td>This sprint — within 7 days</td></tr></table><h3>P2 — Medium / Low (backlog)</h3><table><tr><th>ID</th><th>Action</th><th>Target</th></tr><tr><td>F-005</td><td>Limit attempts per account and per address, and slow responses after repeated failures.</td><td>Next sprint — within 30 days</td></tr><tr><td>F-006</td><td>Allow TLS 1.2 and 1.3 only.</td><td>Next sprint — within 30 days</td></tr><tr><td>F-007</td><td>Add Secure, HttpOnly and SameSite=Lax to the session cookie.</td><td>Next sprint — within 30 days</td></tr><tr><td>F-008</td><td>Return a generic error body in production and log the detail server-side.</td><td>Backlog — within 90 days</td></tr><tr><td>F-009</td><td>Send Strict-Transport-Security with a max-age of at least one year.</td><td>Backlog — within 90 days</td></tr></table><div class="seclabel pbreak">Section 7</div>
+              <h2 class="sec">MITRE ATT&amp;CK Coverage</h2>
+              <p>Findings mapped to adversary tactics and techniques —
+                 <b>9</b> findings across
+                 <b>11</b> techniques and
+                 <b>5/12</b> tactics.
+                 This shows which stages of the kill chain the assessment exercised.</p>
+              <table><tr><th style="width:180px">Tactic</th><th>Techniques observed</th></tr><tr><td style="white-space:nowrap"><b>Initial Access</b><div class="mut" style="font-size:11px">TA0001</div></td><td><span class="badge b-critical" style="margin:2px 3px;display:inline-block">T1190 Exploit Public-Facing Application (7)</span> <span class="badge b-critical" style="margin:2px 3px;display:inline-block">T1078 Valid Accounts (2)</span> <span class="badge b-high" style="margin:2px 3px;display:inline-block">T1195 Supply Chain Compromise (1)</span></td></tr><tr><td style="white-space:nowrap"><b>Execution</b><div class="mut" style="font-size:11px">TA0002</div></td><td><span class="badge b-critical" style="margin:2px 3px;display:inline-block">T1059 Command and Scripting Interpreter (1)</span> <span class="badge b-high" style="margin:2px 3px;display:inline-block">T1059.007 Command and Scripting Interpreter: JavaScript (1)</span> <span class="badge b-high" style="margin:2px 3px;display:inline-block">T1203 Exploitation for Client Execution (1)</span></td></tr><tr><td style="white-space:nowrap"><b>Privilege Escalation</b><div class="mut" style="font-size:11px">TA0004</div></td><td><span class="badge b-high" style="margin:2px 3px;display:inline-block">T1068 Exploitation for Privilege Escalation (1)</span></td></tr><tr><td style="white-space:nowrap"><b>Credential Access</b><div class="mut" style="font-size:11px">TA0006</div></td><td><span class="badge b-critical" style="margin:2px 3px;display:inline-block">T1110 Brute Force (2)</span> <span class="badge b-critical" style="margin:2px 3px;display:inline-block">T1556 Modify Authentication Process (1)</span> <span class="badge b-low" style="margin:2px 3px;display:inline-block">T1557 Adversary-in-the-Middle (1)</span></td></tr><tr><td style="white-space:nowrap"><b>Collection</b><div class="mut" style="font-size:11px">TA0009</div></td><td><span class="badge b-medium" style="margin:2px 3px;display:inline-block">T1213 Data from Information Repositories (4)</span></td></tr></table>
+              <h4>Most-hit techniques</h4><table><tr><th>ID</th><th>Technique</th><th>Tactic</th><th>Severity</th><th>Findings</th></tr><tr><td>T1190</td><td>Exploit Public-Facing Application</td><td>Initial Access</td><td><span class="badge b-critical">critical</span></td><td>7</td></tr><tr><td>T1213</td><td>Data from Information Repositories</td><td>Collection</td><td><span class="badge b-medium">medium</span></td><td>4</td></tr><tr><td>T1078</td><td>Valid Accounts</td><td>Initial Access</td><td><span class="badge b-critical">critical</span></td><td>2</td></tr><tr><td>T1110</td><td>Brute Force</td><td>Credential Access</td><td><span class="badge b-critical">critical</span></td><td>2</td></tr><tr><td>T1059</td><td>Command and Scripting Interpreter</td><td>Execution</td><td><span class="badge b-critical">critical</span></td><td>1</td></tr><tr><td>T1556</td><td>Modify Authentication Process</td><td>Credential Access</td><td><span class="badge b-critical">critical</span></td><td>1</td></tr><tr><td>T1059.007</td><td>Command and Scripting Interpreter: JavaScript</td><td>Execution</td><td><span class="badge b-high">high</span></td><td>1</td></tr><tr><td>T1203</td><td>Exploitation for Client Execution</td><td>Execution</td><td><span class="badge b-high">high</span></td><td>1</td></tr><tr><td>T1068</td><td>Exploitation for Privilege Escalation</td><td>Privilege Escalation</td><td><span class="badge b-high">high</span></td><td>1</td></tr><tr><td>T1195</td><td>Supply Chain Compromise</td><td>Initial Access</td><td><span class="badge b-high">high</span></td><td>1</td></tr></table><div class="seclabel pbreak">Section 8</div>
+              <h2 class="sec">Attack Path Analysis</h2>
+              <p>Chained exploitation routes from an internet-facing entry point through
+                 pivots to impact — the view that turns a finding list into an attack narrative.</p>
+              <p>Shortest path to impact: <b>https://shop.acme.example</b> in <b>3</b> step(s). 4 of 4 paths reach a high-value impact.</p>
+              <div style="overflow-x:auto;margin-top:8px"><svg viewBox="0 0 968 338" width="968" xmlns="http://www.w3.org/2000/svg" role="img" style="max-width:100%;height:auto;font-family:system-ui,sans-serif"><text x="14" y="20" font-size="11" font-weight="600" fill="#3d4a66">Attacker route, entry point to impact</text><g><rect x="14" y="34" width="156" height="46" rx="9" fill="#e0f2fe" stroke="#9fd3f0" stroke-width="1.2"/><text x="24" y="49" font-size="9" font-family="system-ui,sans-serif" fill="#075985" opacity=".85">Entry point</text><text x="24" y="63" font-size="11.5" font-weight="700" fill="#075985">shop.acme.example</text><text x="24" y="74" font-size="8.5" fill="#075985" opacity=".8">Internet-facing</text></g><line x1="170" y1="57.0" x2="202" y2="57.0" stroke="#c21f16" stroke-width="2"/><path d="M201,52.5 L208,57.0 L201,61.5 Z" fill="#c21f16"/><g><rect x="210" y="34" width="156" height="46" rx="9" fill="#ffe4e8" stroke="#f5a3b3" stroke-width="1.2"/><text x="220" y="49" font-size="9" font-family="ui-monospace,monospace" fill="#be123c" opacity=".85">T1190</text><text x="220" y="63" font-size="11.5" font-weight="700" fill="#be123c">Initial Access</text><text x="220" y="74" font-size="8.5" fill="#be123c" opacity=".8">SQL injection, boolean-bas</text></g><line x1="366" y1="57.0" x2="398" y2="57.0" stroke="#c21f16" stroke-width="2"/><path d="M397,52.5 L404,57.0 L397,61.5 Z" fill="#c21f16"/><g><rect x="406" y="34" width="156" height="46" rx="9" fill="#ffe4e8" stroke="#f5a3b3" stroke-width="1.2"/><text x="416" y="49" font-size="9" font-family="ui-monospace,monospace" fill="#be123c" opacity=".85">T1059</text><text x="416" y="63" font-size="11.5" font-weight="700" fill="#be123c">Execution</text><text x="416" y="74" font-size="8.5" fill="#be123c" opacity=".8">SQL injection, boolean-bas</text></g><line x1="562" y1="57.0" x2="594" y2="57.0" stroke="#c21f16" stroke-width="2"/><path d="M593,52.5 L600,57.0 L593,61.5 Z" fill="#c21f16"/><g><rect x="602" y="34" width="156" height="46" rx="9" fill="#fdf3c8" stroke="#e8cf7a" stroke-width="1.2"/><text x="612" y="49" font-size="9" font-family="ui-monospace,monospace" fill="#a16207" opacity=".85">T1213</text><text x="612" y="63" font-size="11.5" font-weight="700" fill="#a16207">Collection</text><text x="612" y="74" font-size="8.5" fill="#a16207" opacity=".8">Session cookie without the</text></g><line x1="758" y1="57.0" x2="790" y2="57.0" stroke="#c21f16" stroke-width="2"/><path d="M789,52.5 L796,57.0 L789,61.5 Z" fill="#c21f16"/><g><rect x="798" y="34" width="156" height="46" rx="9" fill="#c21f16" stroke="#c21f16" stroke-width="1.2"/><text x="808" y="49" font-size="9" font-family="system-ui,sans-serif" fill="#ffffff" opacity=".85">Goal</text><text x="808" y="63" font-size="11.5" font-weight="700" fill="#ffffff">Crown-jewel asset</text><text x="808" y="74" font-size="8.5" fill="#ffffff" opacity=".8">Critical severity</text></g><g><rect x="14" y="108" width="156" height="46" rx="9" fill="#e0f2fe" stroke="#9fd3f0" stroke-width="1.2"/><text x="24" y="123" font-size="9" font-family="system-ui,sans-serif" fill="#075985" opacity=".85">Entry point</text><text x="24" y="137" font-size="11.5" font-weight="700" fill="#075985">portal.acme.example</text><text x="24" y="148" font-size="8.5" fill="#075985" opacity=".8">Internet-facing</text></g><line x1="170" y1="131.0" x2="202" y2="131.0" stroke="#c21f16" stroke-width="2"/><path d="M201,126.5 L208,131.0 L201,135.5 Z" fill="#c21f16"/><g><rect x="210" y="108" width="156" height="46" rx="9" fill="#ffe4e8" stroke="#f5a3b3" stroke-width="1.2"/><text x="220" y="123" font-size="9" font-family="ui-monospace,monospace" fill="#be123c" opacity=".85">T1078</text><text x="220" y="137" font-size="11.5" font-weight="700" fill="#be123c">Initial Access</text><text x="220" y="148" font-size="8.5" fill="#be123c" opacity=".8">Default administrator pass</text></g><line x1="366" y1="131.0" x2="398" y2="131.0" stroke="#c21f16" stroke-width="2"/><path d="M397,126.5 L404,131.0 L397,135.5 Z" fill="#c21f16"/><g><rect x="406" y="108" width="156" height="46" rx="9" fill="#ffe4e8" stroke="#f5a3b3" stroke-width="1.2"/><text x="416" y="123" font-size="9" font-family="ui-monospace,monospace" fill="#be123c" opacity=".85">T1110</text><text x="416" y="137" font-size="11.5" font-weight="700" fill="#be123c">Credential Access</text><text x="416" y="148" font-size="8.5" fill="#be123c" opacity=".8">Default administrator pass</text></g><line x1="562" y1="131.0" x2="594" y2="131.0" stroke="#c21f16" stroke-width="2"/><path d="M593,126.5 L600,131.0 L593,135.5 Z" fill="#c21f16"/><g><rect x="602" y="108" width="156" height="46" rx="9" fill="#e0f1fd" stroke="#9ccbec" stroke-width="1.2"/><text x="612" y="123" font-size="9" font-family="ui-monospace,monospace" fill="#0369a1" opacity=".85">T1213</text><text x="612" y="137" font-size="11.5" font-weight="700" fill="#0369a1">Collection</text><text x="612" y="148" font-size="8.5" fill="#0369a1" opacity=".8">Strict-Transport-Security </text></g><line x1="758" y1="131.0" x2="790" y2="131.0" stroke="#c21f16" stroke-width="2"/><path d="M789,126.5 L796,131.0 L789,135.5 Z" fill="#c21f16"/><g><rect x="798" y="108" width="156" height="46" rx="9" fill="#c21f16" stroke="#c21f16" stroke-width="1.2"/><text x="808" y="123" font-size="9" font-family="system-ui,sans-serif" fill="#ffffff" opacity=".85">Goal</text><text x="808" y="137" font-size="11.5" font-weight="700" fill="#ffffff">Crown-jewel asset</text><text x="808" y="148" font-size="8.5" fill="#ffffff" opacity=".8">Critical severity</text></g><g><rect x="14" y="182" width="156" height="46" rx="9" fill="#e0f2fe" stroke="#9fd3f0" stroke-width="1.2"/><text x="24" y="197" font-size="9" font-family="system-ui,sans-serif" fill="#075985" opacity=".85">Entry point</text><text x="24" y="211" font-size="11.5" font-weight="700" fill="#075985">blog.acme.example</text><text x="24" y="222" font-size="8.5" fill="#075985" opacity=".8">Internet-facing</text></g><line x1="170" y1="205.0" x2="202" y2="205.0" stroke="#c21f16" stroke-width="2"/><path d="M201,200.5 L208,205.0 L201,209.5 Z" fill="#c21f16"/><g><rect x="210" y="182" width="156" height="46" rx="9" fill="#ffedd8" stroke="#f7b88a" stroke-width="1.2"/><text x="220" y="197" font-size="9" font-family="ui-monospace,monospace" fill="#c2410c" opacity=".85">T1190</text><text x="220" y="211" font-size="11.5" font-weight="700" fill="#c2410c">Initial Access</text><text x="220" y="222" font-size="8.5" fill="#c2410c" opacity=".8">Outdated plugin with a kno</text></g><line x1="366" y1="205.0" x2="398" y2="205.0" stroke="#c21f16" stroke-width="2"/><path d="M397,200.5 L404,205.0 L397,209.5 Z" fill="#c21f16"/><g><rect x="406" y="182" width="156" height="46" rx="9" fill="#ffedd8" stroke="#f7b88a" stroke-width="1.2"/><text x="416" y="197" font-size="9" font-family="ui-monospace,monospace" fill="#c2410c" opacity=".85">T1059.007</text><text x="416" y="211" font-size="11.5" font-weight="700" fill="#c2410c">Execution</text><text x="416" y="222" font-size="8.5" fill="#c2410c" opacity=".8">Outdated plugin with a kno</text></g><line x1="562" y1="205.0" x2="594" y2="205.0" stroke="#c21f16" stroke-width="2"/><path d="M593,200.5 L600,205.0 L593,209.5 Z" fill="#c21f16"/><g><rect x="602" y="182" width="156" height="46" rx="9" fill="#ffedd8" stroke="#f7b88a" stroke-width="1.2"/><text x="612" y="197" font-size="9" font-family="ui-monospace,monospace" fill="#c2410c" opacity=".85">T1068</text><text x="612" y="211" font-size="11.5" font-weight="700" fill="#c2410c">Privilege Escalation</text><text x="612" y="222" font-size="8.5" fill="#c2410c" opacity=".8">Outdated plugin with a kno</text></g><line x1="758" y1="205.0" x2="790" y2="205.0" stroke="#c21f16" stroke-width="2"/><path d="M789,200.5 L796,205.0 L789,209.5 Z" fill="#c21f16"/><g><rect x="798" y="182" width="156" height="46" rx="9" fill="#c21f16" stroke="#c21f16" stroke-width="1.2"/><text x="808" y="197" font-size="9" font-family="system-ui,sans-serif" fill="#ffffff" opacity=".85">Goal</text><text x="808" y="211" font-size="11.5" font-weight="700" fill="#ffffff">Impact</text><text x="808" y="222" font-size="8.5" fill="#ffffff" opacity=".8">High severity</text></g><g><rect x="14" y="256" width="156" height="46" rx="9" fill="#e0f2fe" stroke="#9fd3f0" stroke-width="1.2"/><text x="24" y="271" font-size="9" font-family="system-ui,sans-serif" fill="#075985" opacity=".85">Entry point</text><text x="24" y="285" font-size="11.5" font-weight="700" fill="#075985">api.acme.example</text><text x="24" y="296" font-size="8.5" fill="#075985" opacity=".8">Internet-facing</text></g><line x1="170" y1="279.0" x2="202" y2="279.0" stroke="#c21f16" stroke-width="2"/><path d="M201,274.5 L208,279.0 L201,283.5 Z" fill="#c21f16"/><g><rect x="210" y="256" width="156" height="46" rx="9" fill="#ffedd8" stroke="#f7b88a" stroke-width="1.2"/><text x="220" y="271" font-size="9" font-family="ui-monospace,monospace" fill="#c2410c" opacity=".85">T1190</text><text x="220" y="285" font-size="11.5" font-weight="700" fill="#c2410c">Initial Access</text><text x="220" y="296" font-size="8.5" fill="#c2410c" opacity=".8">Broken object-level author</text></g><line x1="366" y1="279.0" x2="398" y2="279.0" stroke="#c21f16" stroke-width="2"/><path d="M397,274.5 L404,279.0 L397,283.5 Z" fill="#c21f16"/><g><rect x="406" y="256" width="156" height="46" rx="9" fill="#fdf3c8" stroke="#e8cf7a" stroke-width="1.2"/><text x="416" y="271" font-size="9" font-family="ui-monospace,monospace" fill="#a16207" opacity=".85">T1110</text><text x="416" y="285" font-size="11.5" font-weight="700" fill="#a16207">Credential Access</text><text x="416" y="296" font-size="8.5" fill="#a16207" opacity=".8">Rate limiting missing on t</text></g><line x1="562" y1="279.0" x2="594" y2="279.0" stroke="#c21f16" stroke-width="2"/><path d="M593,274.5 L600,279.0 L593,283.5 Z" fill="#c21f16"/><g><rect x="602" y="256" width="156" height="46" rx="9" fill="#e0f1fd" stroke="#9ccbec" stroke-width="1.2"/><text x="612" y="271" font-size="9" font-family="ui-monospace,monospace" fill="#0369a1" opacity=".85">T1213</text><text x="612" y="285" font-size="11.5" font-weight="700" fill="#0369a1">Collection</text><text x="612" y="296" font-size="8.5" fill="#0369a1" opacity=".8">Stack traces returned in e</text></g><line x1="758" y1="279.0" x2="790" y2="279.0" stroke="#c21f16" stroke-width="2"/><path d="M789,274.5 L796,279.0 L789,283.5 Z" fill="#c21f16"/><g><rect x="798" y="256" width="156" height="46" rx="9" fill="#c21f16" stroke="#c21f16" stroke-width="1.2"/><text x="808" y="271" font-size="9" font-family="system-ui,sans-serif" fill="#ffffff" opacity=".85">Goal</text><text x="808" y="285" font-size="11.5" font-weight="700" fill="#ffffff">Impact</text><text x="808" y="296" font-size="8.5" fill="#ffffff" opacity=".8">High severity</text></g></svg></div><div class="seclabel pbreak">Section 9</div>
+              <h2 class="sec">Exploitability &amp; Validation Coverage</h2>
+              <p>Beyond detection, each finding is weighed by whether a working public
+                 exploit exists (in the public exploit database or as a framework module) and whether the platform
+                 could <b>safely confirm</b> it. Of <b>10</b> findings,
+                 <b>2</b> (20.0%) are auto-validatable by
+                 non-destructive checks and <b>4</b> were validated in this
+                 engagement; <b>0</b> have a public exploit but no safe
+                 auto-validator and are flagged for authorized manual validation.</p>
+              <table><tr><th>Validation route</th><th>Findings</th></tr>
+                <tr><td>Safe auto-validation</td><td>2</td></tr>
+                <tr><td>Active (authorization-gated)</td><td>0</td></tr>
+                <tr><td>Manual — public exploit available</td><td>0</td></tr>
+                <tr><td>Detection-only</td><td>8</td></tr></table>
+              <div class="seclabel pbreak">Section 10</div>
+              <h2 class="sec">Compliance Framework Mapping</h2>
+              <p><b>9</b> of <b>10</b> findings map to one or more
+                 compliance frameworks — evidence for audit and regulatory reporting.</p>
+              <h4>OWASP Top 10</h4><table><tr><th>Control</th><th>Findings</th></tr><tr><td>A05:2021: Security Misconfiguration</td><td>4</td></tr><tr><td>A03:2021: Injection</td><td>1</td></tr><tr><td>API1:2023: Broken Object Level Authorization</td><td>1</td></tr><tr><td>A07:2021: Identification and Authentication Failures</td><td>1</td></tr><tr><td>A06:2021: Vulnerable and Outdated Components</td><td>1</td></tr><tr><td>API4:2023: Unrestricted Resource Consumption</td><td>1</td></tr></table><h4>PCI DSS 4.0</h4><table><tr><th>Control</th><th>Findings</th></tr><tr><td>2.2</td><td>4</td></tr><tr><td>6.5.1</td><td>1</td></tr><tr><td>6.5.8</td><td>1</td></tr><tr><td>8.2</td><td>1</td></tr><tr><td>6.2</td><td>1</td></tr><tr><td>6.5</td><td>1</td></tr></table><h4>ISO/IEC 27001</h4><table><tr><th>Control</th><th>Findings</th></tr><tr><td>A.14.1.2</td><td>4</td></tr><tr><td>A.14.2.5</td><td>1</td></tr><tr><td>A.9.4.1</td><td>1</td></tr><tr><td>A.9.4.2</td><td>1</td></tr><tr><td>A.12.6.1</td><td>1</td></tr><tr><td>A.12.1.3</td><td>1</td></tr></table><h4>MITRE ATT&amp;CK</h4><table><tr><th>Control</th><th>Findings</th></tr><tr><td>T1590</td><td>4</td></tr><tr><td>T1190</td><td>3</td></tr><tr><td>T1078</td><td>1</td></tr><tr><td>T1499</td><td>1</td></tr></table><div class="seclabel pbreak">Section 11</div><h2 class="sec">Conclusion</h2>
+      <p>The assessment rated the overall posture Critical, with 4 critical/high finding(s) requiring prompt attention. The most significant risk is the combination of findings into 3 attack chain(s), which a determined attacker could follow end to end. Remediating the Priority 0 and Priority 1 items — and re-testing to confirm closure — will materially reduce the risk posture. A follow-up verification test is recommended within 30 days of remediation, and a full re-assessment within 90 days.</p><table style="margin-top:14px">
+      <tr><th style="width:220px">Prepared By</th><td>Corvex-RedOps — Security Team</td></tr>
+      <tr><th>Report Date</th><td>December 2026</td></tr>
+      <tr><th>Document ID</th><td>CVX-4B403473</td></tr>
+      <tr><th>Version</th><td>1.0 — Final</td></tr>
+      <tr><th>Classification</th><td>CONFIDENTIAL — Restricted Distribution</td></tr></table><div class="seclabel pbreak">Appendix A</div><h2 class="sec">OWASP Top 10 (2021) Reference</h2>
+      <table><tr><th>ID</th><th>Category</th><th>Description</th></tr><tr><td>A01:2021</td><td>Broken Access Control</td><td>Restrictions on authenticated users are not properly enforced.</td></tr><tr><td>A02:2021</td><td>Cryptographic Failures</td><td>Weak or missing cryptography exposes sensitive data.</td></tr><tr><td>A03:2021</td><td>Injection</td><td>Untrusted input is interpreted as a command or query (SQLi, XSS, ...).</td></tr><tr><td>A04:2021</td><td>Insecure Design</td><td>Missing or ineffective security control design.</td></tr><tr><td>A05:2021</td><td>Security Misconfiguration</td><td>Insecure defaults, verbose errors, missing hardening.</td></tr><tr><td>A06:2021</td><td>Vulnerable &amp; Outdated Components</td><td>Use of components with known vulnerabilities.</td></tr><tr><td>A07:2021</td><td>Identification &amp; Authentication Failures</td><td>Weaknesses in authentication and session management.</td></tr><tr><td>A08:2021</td><td>Software &amp; Data Integrity Failures</td><td>Code/infrastructure not protected against integrity violations.</td></tr><tr><td>A09:2021</td><td>Security Logging &amp; Monitoring Failures</td><td>Insufficient detection and response capability.</td></tr><tr><td>A10:2021</td><td>Server-Side Request Forgery (SSRF)</td><td>The server can be coerced into attacker-controlled requests.</td></tr></table>
+      <div class="seclabel">Appendix B</div><h2 class="sec">OWASP API Security Top 10 (2023) Reference</h2>
+      <table><tr><th>ID</th><th>Category</th><th>Description</th></tr><tr><td>API1:2023</td><td>Broken Object Level Authorization</td><td>Object identifiers can be manipulated to access other users&#x27; data.</td></tr><tr><td>API2:2023</td><td>Broken Authentication</td><td>Weak, absent, or incorrectly implemented authentication.</td></tr><tr><td>API3:2023</td><td>Broken Object Property Level Authorization</td><td>Client-supplied properties accepted without authorization.</td></tr><tr><td>API4:2023</td><td>Unrestricted Resource Consumption</td><td>No rate limiting or throttling — abuse and brute-force are possible.</td></tr><tr><td>API5:2023</td><td>Broken Function Level Authorization</td><td>Privileged functions reachable by lower-privileged users.</td></tr><tr><td>API6:2023</td><td>Unrestricted Access to Sensitive Business Flows</td><td>Business workflows exposed without sufficient controls.</td></tr><tr><td>API7:2023</td><td>Server Side Request Forgery</td><td>The API processes attacker-supplied URLs, reaching internal systems.</td></tr><tr><td>API8:2023</td><td>Security Misconfiguration</td><td>Missing hardening, verbose errors, unnecessary features enabled.</td></tr><tr><td>API9:2023</td><td>Improper Inventory Management</td><td>Outdated versions, undocumented endpoints, missing documentation.</td></tr><tr><td>API10:2023</td><td>Unsafe Consumption of APIs</td><td>Insufficient validation of data from third-party or internal APIs.</td></tr></table>
 </div></body></html>

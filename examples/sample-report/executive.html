@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Executive Summary — Acme Corp — external web and API assessment</title><style>
+  :root{--accent:#0ea5e9;--navy:#0f2744;--ink:#1f2733;--mut:#5b6b82;--line:#dfe5ee;
+    --crit:#b91c1c;--high:#c2410c;--med:#b45309;--low:#2563eb;--info:#475569;--bg:#fff;--soft:#f5f8fc}
+  *{box-sizing:border-box}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{margin:0;font:14px/1.65 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#e9edf3}
+  .page{max-width:900px;margin:22px auto;background:var(--bg);box-shadow:0 6px 30px rgba(0,0,0,.12);padding:56px 60px}
+  h1,h2,h3,h4{color:var(--navy);line-height:1.25}
+  h2.sec{font-size:22px;margin:0 0 4px;padding-bottom:10px;border-bottom:3px solid var(--accent)}
+  .seclabel{font-size:12.5px;color:var(--accent);font-weight:700;margin-top:40px}
+  h3{font-size:16px;margin:22px 0 6px} h4{font-size:14px;margin:18px 0 6px;color:var(--navy)}
+  p{margin:8px 0} a{color:var(--low)} .mut{color:var(--mut)}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12.5px}
+  th{background:var(--navy);color:#fff;text-align:left;padding:9px 11px;font-weight:600;font-size:11.5px}
+  td{border:1px solid var(--line);padding:9px 11px;vertical-align:top}
+  td.nw,th.nw{white-space:nowrap}
+  tr:nth-child(even) td{background:var(--soft)}
+  .badge{display:inline-block;padding:2px 9px;border-radius:5px;color:#fff;font-size:11px;font-weight:700;
+    text-transform:capitalize;white-space:nowrap}
+  .b-critical{background:var(--crit)}.b-high{background:var(--high)}.b-medium{background:var(--med)}
+  .b-low{background:var(--low)}.b-info{background:var(--info)}
+  .tiles{display:flex;gap:10px;margin:16px 0}
+  .tile{flex:1;border:1px solid var(--line);border-radius:10px;padding:14px 10px;text-align:center}
+  .tile .n{font-size:30px;font-weight:800;line-height:1} .tile .l{font-size:12px;color:var(--mut);margin-top:6px}
+  .callout{border-left:5px solid var(--crit);background:#fdf2f2;padding:12px 16px;margin:12px 0;border-radius:0 8px 8px 0}
+  .callout.note{border-left-color:var(--med);background:#fffbeb}
+  .finding{border:1px solid var(--line);border-radius:12px;margin:20px 0;overflow:hidden;break-inside:avoid}
+  .finding .fh{background:var(--navy);color:#fff;padding:14px 18px}
+  .finding .fh .t{font-size:16px;font-weight:700;margin:4px 0 0}
+  .finding .fh .m{font-size:11px;color:#b8c6dc;margin-top:6px}
+  .finding .fb{padding:16px 18px}
+  .code{background:#0b1526;color:#d6e2f5;border-radius:8px;padding:12px 14px;margin:8px 0;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+  .rem{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:6px 0}
+  .rem b{color:var(--navy)}
+  .cover{min-height:88vh;display:flex;flex-direction:column;justify-content:center}
+  .cover .eyebrow{font-size:14px;color:var(--accent);font-weight:700}
+  .cover .cls{display:inline-block;background:var(--crit);color:#fff;font-size:10.5px;font-weight:700;
+    padding:4px 10px;border-radius:4px;margin:22px 0 14px}
+  .cover h1{font-size:40px;margin:0;line-height:1.1} .cover .sub{font-size:19px;color:var(--accent);margin:10px 0 0;font-weight:600}
+  .metagrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 40px;margin-top:44px;border-top:1px solid var(--line);padding-top:26px}
+  .metagrid .k{font-size:12px;color:var(--mut);font-weight:600}
+  .metagrid .v{font-size:14px;font-weight:600;color:var(--navy);margin-top:2px}
+  .metagrid .v.crit{color:var(--crit)}
+  .cover .foot{margin-top:44px;font-size:11px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px}
+  ul.tight{margin:8px 0;padding-left:20px} ul.tight li{margin:3px 0}
+  @media print{
+    body{background:#fff} .page{box-shadow:none;margin:0;max-width:none;padding:0 14mm}
+    .pbreak{break-before:page} .finding{break-inside:avoid}
+    @page{size:A4;margin:20mm 0 18mm;
+      @top-right{content:"Corvex-RedOps, Executive Summary";font-size:8pt;color:#8a97a8}
+      @bottom-center{content:"CONFIDENTIAL — Restricted Distribution. Page " counter(page) " of " counter(pages);font-size:8pt;color:#8a97a8}}
+  }
+
+  .exhead{border-bottom:3px solid var(--accent);padding-bottom:16px;margin-bottom:8px}
+  .cards2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;margin:14px 0}
+  .panel{border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .kpi{display:flex;gap:10px;margin:10px 0}
+  .kpi .box{flex:1;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+  .kpi .box .n{font-size:24px;font-weight:800;color:var(--navy)} .kpi .box .l{font-size:11.5px;color:var(--mut)}
+</style></head>
+<body><div class="page">
+  <div class="exhead">
+    <div class="eyebrow" style="color:var(--accent);font-weight:700;font-size:14px">Corvex-RedOps, executive briefing</div>
+    <h1 style="font-size:30px;margin:8px 0 2px">Executive Summary</h1>
+    <div style="font-size:17px;color:var(--accent);font-weight:600">Acme Corp — external web and API assessment</div>
+    <div class="mut" style="font-size:12px;margin-top:6px">December 2026. CONFIDENTIAL — Restricted Distribution. Document CVX-4B403473.</div>
+  </div>
+
+  <div class="cards2">
+    <div class="panel" style="text-align:center">
+      <h4 style="margin-top:0">Overall Risk Posture</h4><svg viewBox="0 0 200 118" width="230" role="img" aria-label="Risk posture"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#e6ebf2" stroke-width="16" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 180.0 100.0" fill="none" stroke="#b91c1c" stroke-width="16" stroke-linecap="round"/><text x="100" y="88" text-anchor="middle" font-size="34" font-weight="800" fill="#b91c1c">100</text><text x="100" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#5b6b82">Critical risk</text></svg>
+      <p class="mut" style="font-size:12px">Weighted across 10 finding(s); 4 validated.</p>
+    </div>
+    <div class="panel">
+      <h4 style="margin-top:0">Findings by Severity</h4>
+      <div style="display:flex;gap:16px;align-items:center"><svg viewBox="0 0 140 140" width="150" height="150" role="img" aria-label="Findings by severity"><circle cx="70" cy="70" r="52" fill="none" stroke="#b91c1c" stroke-width="22" stroke-dasharray="65.35 326.73" stroke-dashoffset="-0.00" transform="rotate(-90 70 70)"/><circle cx="70" cy="70" r="52" fill="none" stroke="#c2410c" stroke-width="22" stroke-dasharray="65.35 326.73" stroke-dashoffset="-65.35" transform="rotate(-90 70 70)"/><circle cx="70" cy="70" r="52" fill="none" stroke="#b45309" stroke-width="22" stroke-dasharray="98.02 326.73" stroke-dashoffset="-130.69" transform="rotate(-90 70 70)"/><circle cx="70" cy="70" r="52" fill="none" stroke="#2563eb" stroke-width="22" stroke-dasharray="65.35 326.73" stroke-dashoffset="-228.71" transform="rotate(-90 70 70)"/><circle cx="70" cy="70" r="52" fill="none" stroke="#475569" stroke-width="22" stroke-dasharray="32.67 326.73" stroke-dashoffset="-294.05" transform="rotate(-90 70 70)"/><text x="70" y="66" text-anchor="middle" font-size="30" font-weight="800" fill="#0f2744">9</text><text x="70" y="86" text-anchor="middle" font-size="10" fill="#5b6b82">FINDINGS</text></svg><div style="flex:1"><div style="display:flex;align-items:center;gap:7px;font-size:12px;margin:3px 0"><span style="width:11px;height:11px;border-radius:3px;background:#b91c1c;display:inline-block"></span>Critical <b style="margin-left:auto">2</b></div><div style="display:flex;align-items:center;gap:7px;font-size:12px;margin:3px 0"><span style="width:11px;height:11px;border-radius:3px;background:#c2410c;display:inline-block"></span>High <b style="margin-left:auto">2</b></div><div style="display:flex;align-items:center;gap:7px;font-size:12px;margin:3px 0"><span style="width:11px;height:11px;border-radius:3px;background:#b45309;display:inline-block"></span>Medium <b style="margin-left:auto">3</b></div><div style="display:flex;align-items:center;gap:7px;font-size:12px;margin:3px 0"><span style="width:11px;height:11px;border-radius:3px;background:#2563eb;display:inline-block"></span>Low <b style="margin-left:auto">2</b></div><div style="display:flex;align-items:center;gap:7px;font-size:12px;margin:3px 0"><span style="width:11px;height:11px;border-radius:3px;background:#475569;display:inline-block"></span>Informational <b style="margin-left:auto">1</b></div></div></div>
+    </div>
+  </div>
+
+  <h4>What this means for the business</h4>
+  <p>Priya Raman, Head of Security, Acme Corp (fictional) authorised an assessment of https://shop.acme.example, https://api.acme.example, https://portal.acme.example. Corvex-RedOps orchestrated its native scanning engine — crawler, OWASP check engine, injection fuzzer and out-of-band (OAST) collaborator — against the target and normalised the results into a single, de-duplicated findings model. The assessment identified 10 finding(s), with an overall risk posture rated Critical. By severity: 2 critical, 2 high, 3 medium, 2 low, 1 informational.</p>
+  <p>The assessment rated the overall posture Critical, with 4 critical/high finding(s) requiring prompt attention. The most significant risk is the combination of findings into 3 attack chain(s), which a determined attacker could follow end to end. Remediating the Priority 0 and Priority 1 items — and re-testing to confirm closure — will materially reduce the risk posture. A follow-up verification test is recommended within 30 days of remediation, and a full re-assessment within 90 days.</p>
+
+  <h4>Top risks</h4><div style="border:1px solid var(--line);border-left:5px solid #b91c1c;border-radius:10px;padding:12px 14px;margin:10px 0"><div style="font-size:11px;color:var(--mut)"><b style="color:#b91c1c">Critical</b>, F-001, CVSS 9.8, OWASP A03:2021</div><div style="font-weight:700;color:var(--navy);margin:3px 0">SQL injection, boolean-based, in the product id parameter</div><div style="font-size:12.5px">Full read (and possibly write) access to the backing database — mass disclosure of records, and, where the DB user has write privileges, tampering or destruction of data.</div></div><div style="border:1px solid var(--line);border-left:5px solid #b91c1c;border-radius:10px;padding:12px 14px;margin:10px 0"><div style="font-size:11px;color:var(--mut)"><b style="color:#b91c1c">Critical</b>, F-002, CVSS 9.1, OWASP A07:2021</div><div style="font-weight:700;color:var(--navy);margin:3px 0">Default administrator password accepted</div><div style="font-size:12.5px">Weakened security posture that, alone or combined with other findings, can be leveraged by an attacker.</div></div><div style="border:1px solid var(--line);border-left:5px solid #c2410c;border-radius:10px;padding:12px 14px;margin:10px 0"><div style="font-size:11px;color:var(--mut)"><b style="color:#c2410c">High</b>, F-003, CVSS 8.1, OWASP API1:2023</div><div style="font-weight:700;color:var(--navy);margin:3px 0">Broken object-level authorisation on order records</div><div style="font-size:12.5px">Weakened security posture that, alone or combined with other findings, can be leveraged by an attacker.</div></div>
+  <h4>Attack chains</h4><div class="callout"><b>Critical:</b> SQL injection, boolean-based, in the product id parameter → Session cookie without the Secure attribute → Server version disclosed in response headers <span class="mut">(F-001, F-007, F-010)</span></div><div class="callout"><b>Critical:</b> Default administrator password accepted → Strict-Transport-Security header missing <span class="mut">(F-002, F-009)</span></div><div class="callout"><b>High:</b> Broken object-level authorisation on order records → Rate limiting missing on the sign-in endpoint → Stack traces returned in error responses <span class="mut">(F-003, F-005, F-008)</span></div>
+
+  <div class="cards2" style="align-items:start">
+    <div class="panel"><h4 style="margin-top:0">Findings by OWASP category</h4><svg viewBox="0 0 460 154" width="100%" role="img" aria-label="Findings by OWASP category"><text x="0" y="17" font-size="11" fill="#1f2733">A05:2021</text><rect x="120" y="6" width="300" height="15" rx="3" fill="#334e68"/><text x="428" y="17" font-size="11" font-weight="700" fill="#5b6b82">4</text><text x="0" y="41" font-size="11" fill="#1f2733">A03:2021</text><rect x="120" y="30" width="75" height="15" rx="3" fill="#334e68"/><text x="203" y="41" font-size="11" font-weight="700" fill="#5b6b82">1</text><text x="0" y="65" font-size="11" fill="#1f2733">A07:2021</text><rect x="120" y="54" width="75" height="15" rx="3" fill="#334e68"/><text x="203" y="65" font-size="11" font-weight="700" fill="#5b6b82">1</text><text x="0" y="89" font-size="11" fill="#1f2733">API1:2023</text><rect x="120" y="78" width="75" height="15" rx="3" fill="#334e68"/><text x="203" y="89" font-size="11" font-weight="700" fill="#5b6b82">1</text><text x="0" y="113" font-size="11" fill="#1f2733">A06:2021</text><rect x="120" y="102" width="75" height="15" rx="3" fill="#334e68"/><text x="203" y="113" font-size="11" font-weight="700" fill="#5b6b82">1</text><text x="0" y="137" font-size="11" fill="#1f2733">API4:2023</text><rect x="120" y="126" width="75" height="15" rx="3" fill="#334e68"/><text x="203" y="137" font-size="11" font-weight="700" fill="#5b6b82">1</text></svg></div>
+    <div class="panel"><h4 style="margin-top:0">Remediation priorities</h4><svg viewBox="0 0 460 82" width="100%" role="img" aria-label="Findings by OWASP category"><text x="0" y="17" font-size="11" fill="#1f2733">P0, critical</text><rect x="120" y="6" width="120" height="15" rx="3" fill="#b91c1c"/><text x="248" y="17" font-size="11" font-weight="700" fill="#5b6b82">2</text><text x="0" y="41" font-size="11" fill="#1f2733">P1, high</text><rect x="120" y="30" width="120" height="15" rx="3" fill="#c2410c"/><text x="248" y="41" font-size="11" font-weight="700" fill="#5b6b82">2</text><text x="0" y="65" font-size="11" fill="#1f2733">P2, medium and low</text><rect x="120" y="54" width="300" height="15" rx="3" fill="#b45309"/><text x="428" y="65" font-size="11" font-weight="700" fill="#5b6b82">5</text></svg>
+      <p class="mut" style="font-size:12px">P0 within 24 hours, P1 this sprint, P2 in the backlog. Re-test within 30 days of closing a P0 or P1.</p></div>
+  </div>
+
+  <h4>Recommended next steps</h4>
+  <ul class="tight">
+    <li>Treat all <b>Priority 0 (Critical)</b> findings as production incidents and remediate within 24 hours.</li>
+    <li>Schedule <b>Priority 1 (High)</b> fixes into the current sprint; confirm each with a targeted re-test.</li>
+    <li>Break every documented attack chain — fixing any one link neutralises the chain.</li>
+    <li>Commission a <b>verification re-test within 30 days</b> and a full re-assessment within 90 days.</li>
+  </ul>
+  <p class="mut" style="margin-top:26px;border-top:1px solid var(--line);padding-top:12px;font-size:11px">
+    Prepared by Corvex-RedOps. CONFIDENTIAL — Restricted Distribution. This briefing accompanies the full technical report (CVX-4B403473).</p>
+</div></body></html>
