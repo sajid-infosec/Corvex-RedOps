@@ -165,7 +165,7 @@ It ships as **both** a free, self-hostable open-source engine **and** a multi-te
 
 ### Platform (SaaS layer)
 - **REST API** (FastAPI) with an interactive API reference at `/docs` for signed-in users.
-- **Web console** — served at `/`. The **Overview** says in one line how many open findings are proven and lists what to do next; **Findings** ranks every open finding across your engagements by priority; each finding has its proof, a **fix checklist** your team ticks off, and why it ranks where it does; engagements show their attack paths, OWASP and ATT&CK coverage and the client contact the reports are prepared for; **Reports** holds every client report ready to send. **Quick search** (Ctrl K, or ⌘ K on a Mac), five light themes, and pages that work on a phone.
+- **Web console** — served at `/`. The **Overview** says in one line how many open findings are proven and lists what to do next; **Findings** ranks every open finding across your engagements by priority; each finding has its proof, a **fix checklist** your team ticks off, and why it ranks where it does; engagements show their attack paths, OWASP and ATT&CK coverage and the client contact the reports are prepared for; **Reports** holds every client report ready to send. Premium-only actions carry a lock or a Premium chip. **Quick search** (Ctrl K, or ⌘ K on a Mac), five light themes, and pages that work on a phone.
 - **Authentication, multi-tenancy & RBAC** — user login (PBKDF2), session tokens, per-tenant API keys (hashed), and four built-in hierarchical roles (`viewer` → `member` → `admin` → `owner`) in Community. **Premium** adds **multi-tenant workspaces** and **fine-grained RBAC**: a permission catalog (`engagements:write`, `scan:run`, `deepscan:operate`, `users:manage`, …) and **custom, per-tenant roles** enforced per-endpoint, with a no-privilege-escalation guard.
 - **Continuous scanning** *(Premium)* — recurring schedules with **diffing** (new / fixed / persisting) and **Slack/webhook notifications**.
 - **Two report types, four formats** — a **Full Technical Report** (cover page, executive summary, scope, CVSS risk methodology, findings summary, per-finding detail with issue/impact/evidence/PoC/CVSS-vector/CWE/remediation, remediation roadmap, conclusion and OWASP appendices) and a management-facing **Executive Summary** (risk-posture gauge, severity donut, OWASP bar chart, top risks, attack chains, remediation priorities). Both export to **HTML / PDF / DOCX** (full report also Markdown), print-ready with running headers and page numbers, and **compliance mapping** (OWASP / PCI-DSS / ISO 27001 / MITRE ATT&CK). **Per-tenant white-label branding** is **Premium**.
@@ -571,7 +571,7 @@ Pipeline: **scope → scan → normalize → validate → prioritize & correlate
 </tr>
 <tr>
 <td width="50%"><img src="docs/img/engagements.png" alt="The engagements list"/><br/><sub><b>Engagements</b> — every assessment with its status and its open findings by severity, filtered to completed or not yet scanned.</sub></td>
-<td width="50%"><img src="docs/img/reports.png" alt="Reports ready to send"/><br/><sub><b>Reports ready to send</b> — each engagement's technical report and executive summary to view or download as PDF, Word or Markdown, plus SARIF, an SBOM and a read-only client link.</sub></td>
+<td width="50%"><img src="docs/img/reports.png" alt="Reports ready to send"/><br/><sub><b>Reports ready to send</b> — each engagement's technical report and executive summary to view or download as PDF, Word or Markdown, plus SARIF and an SBOM. The read-only client link is Premium.</sub></td>
 </tr>
 <tr>
 <td width="50%"><img src="docs/img/owasp-coverage.png" alt="OWASP and ATT&amp;CK coverage"/><br/><sub><b>OWASP &amp; ATT&amp;CK coverage</b> — Web and API Top 10 hit maps for each engagement, and the tactics and techniques its findings map to.</sub></td>
@@ -587,7 +587,7 @@ Pipeline: **scope → scan → normalize → validate → prioritize & correlate
 </tr>
 <tr>
 <td width="50%"><img src="docs/img/phone.png" alt="The Overview and a finding on a phone"/><br/><sub><b>Works on a phone</b> — the Overview and every finding read well at phone width.</sub></td>
-<td width="50%" valign="top"><br/><b>Also included</b><br/><br/>• A sample client report for the fictional Acme Corp engagement: the <b>technical report</b> (HTML / Markdown / <b>PDF</b> / Word) and the <b>executive summary</b> for management (HTML / Markdown / PDF / Word), in <a href="examples/sample-report/"><code>examples/sample-report/</code></a>, with the engagement it was built from.<br/>• Both report types carry your company name, accent colour and footer note from <b>Settings → Report branding</b>.</td>
+<td width="50%" valign="top"><br/><b>Also included</b><br/><br/>• A sample client report for the fictional Acme Corp engagement: the <b>technical report</b> (HTML / Markdown / <b>PDF</b> / Word) and the <b>executive summary</b> for management (HTML / Markdown / PDF / Word), in <a href="examples/sample-report/"><code>examples/sample-report/</code></a>, with the engagement it was built from.<br/>• With Premium, both report types carry your company name, accent colour and footer note from <b>Settings → Report branding</b>.</td>
 </tr>
 </table>
 
@@ -880,8 +880,8 @@ severity, by proven or not yet proven, or to known-exploited flaws. Open a findi
 it, what its CVSS score means for that asset and why it ranks where it does. Its **Fix** tab is a checklist your
 team ticks off; when it's done, **Retest the engagement**. Each engagement's page adds its OWASP and ATT&CK
 coverage and the attack paths its findings form. **Reports** holds every engagement's **technical report** (HTML,
-PDF, Word or Markdown) and **executive summary** for management (HTML, PDF or Word), branded from **Settings →
-Report branding**. Press **Ctrl K** (⌘ K on a Mac) to jump to any finding, engagement or page.
+PDF, Word or Markdown) and **executive summary** for management (HTML, PDF or Word); Premium brands them from
+**Settings → Report branding**. Press **Ctrl K** (⌘ K on a Mac) to jump to any finding, engagement or page.
 
 **7 · Good practice.** Only scan assets you're authorised to test; use a maintenance
 window for production; re-run engagements to track remediation.
