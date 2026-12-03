@@ -248,7 +248,7 @@ def test_engine_runs_applicable_only():
 
 
 def test_owasp_normalize_and_coverage():
-    assert normalize("A05") == "A05:2021"
+    assert normalize("A05") == "A02:2025"          # a bare id is read as 2021, shown as 2025
     assert normalize("api1:2023") == "API1:2023"
     assert describe("A01") == "Broken Access Control"
     from pentestiq.models import Finding

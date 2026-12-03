@@ -51,7 +51,7 @@ def test_compliance_endpoint(ctx):
     eid = _seed(store, tid)
     comp = c.get(f"/engagements/{eid}/compliance", headers={"Authorization": f"Bearer {tok}"}).json()
     assert comp["mapped"] == 1
-    assert "A03: Injection" in comp["frameworks"]["owasp"]
+    assert "A05:2025 – Injection" in comp["frameworks"]["owasp"]
 
 
 def test_settings_branding_rbac_and_applied(ctx):

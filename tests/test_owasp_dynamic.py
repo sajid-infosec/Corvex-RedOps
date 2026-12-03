@@ -12,15 +12,15 @@ def test_owasp_coverage_summary_shape():
     assert s["total"] > 60
     assert 0 <= s["weighted_pct"] <= 100
     keys = {st["key"] for st in s["standards"]}
-    assert {"web-2021", "api-2023", "wstg", "masvs"} <= keys
+    assert {"web-2025", "api-2023", "wstg", "masvs"} <= keys
     # every check carries an OWASP ref + coverage grade
     for c in s["checks"]:
         assert c["ref"] and c["coverage"] in ("yes", "partial", "planned")
 
 
 def test_slug_to_owasp_mapping():
-    assert owasp_for_slug("options-method") == "A05:2021"
-    assert owasp_for_slug("tls-version") == "A02:2021"
+    assert owasp_for_slug("options-method") == "A02:2025"
+    assert owasp_for_slug("tls-version") == "A04:2025"
     assert owasp_for_slug("bola-idor") == "API1:2023"
     assert owasp_for_slug("") is None
 

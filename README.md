@@ -398,7 +398,8 @@ Gated behind `allow_active`; blind command injection reuses the OAST collaborato
 ```
 
 **OWASP Top 10 coverage checklist.** Every finding is mapped to a canonical id
-(A01–A10 2021 + API1–API10 2023); `GET /engagements/{id}/compliance` now returns
+(A01–A10 2025 + API1–API10 2023; a CWE on the finding places it by OWASP's 2025 CWE lists, and
+findings tagged with 2021 ids are translated); `GET /engagements/{id}/compliance` now returns
 an `owasp_coverage` matrix showing which categories an engagement exercised — and
 which remain gaps. See [`docs/GAP_ANALYSIS.md`](docs/GAP_ANALYSIS.md) for the full
 benchmark against a real SaaS engagement.
@@ -411,7 +412,7 @@ Corvex-RedOps measures itself against the **OWASP standards a professional VAPT 
 judged by** — not a single vendor's scanner — so coverage is *measurable*, not a
 marketing claim:
 
-- **OWASP Top 10 (2021)** — web application risks
+- **OWASP Top 10 (2025)** — web application risks
 - **OWASP API Security Top 10 (2023)** — API-specific risks
 - **OWASP WSTG** — the hands-on Web Security Testing Guide test cases
 - **OWASP MASVS / MASTG** — Mobile Application Security verification
