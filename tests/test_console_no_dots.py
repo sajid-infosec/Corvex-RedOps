@@ -29,3 +29,8 @@ def test_small_leftovers_are_fixed():
     assert "— built-in role —" not in HTML
     assert "Corvex-RedOps — User Manual" not in HTML
     assert '<span class="pill">${esc(u.role)}</span>' not in HTML
+
+
+def test_ranking_factor_labels_have_no_dot_separators():
+    src = (ROOT / "pentestiq/intel/threat_intel.py").read_text(encoding="utf-8")
+    assert '" · ransomware"' not in src and ", used in ransomware" in src
