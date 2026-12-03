@@ -62,6 +62,7 @@ All notable changes to Corvex-RedOps are documented here. This project adheres t
 - The old command name still works for now; it says it was renamed and runs `corvex`.
 
 ### Fixes
+- **Tests:** the Go and C# code-analysis tests failed (12 of them) on a machine whose environment predates the Go and C# parser packages. They now skip with "reinstall the project's dependencies", and a new test checks that both parsers stay in the project's dependencies so a skip can't hide a dropped one.
 - **Community:** Premium-only actions said nothing useful when used. The Reports page's Client link and the engagement's Share and Project buttons showed "Could not create share link (402)" or similar, and the Report branding, Ticketing integration, Exposure alerts and Team access settings gave no sign they were Premium. Those buttons now carry a lock, those settings a Premium chip, and any Premium action answers with the upgrade message naming what it was.
 - The Firewall ruleset scan template on **New scan** named a commercial product in its description; it now describes the audit in plain words. A new test reads every piece of console text for third-party tool names.
 - The Reports page's link to company branding and quick search's "Change the theme" shortcut opened nothing in the Community console: the settings jump they call was missing from this edition. Both now open Settings at the right section.

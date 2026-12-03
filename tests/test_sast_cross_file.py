@@ -12,6 +12,28 @@ import pytest
 corvex_sast = pytest.importorskip("corvex_sast")
 from corvex_sast.scanner import ScanConfig, scan  # noqa: E402
 
+import importlib.util  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+
+def _parser(mod: str):
+    """Go and C# need their parser packages; without one the scan falls back to the lexical
+    pass and these cases cannot be found, so say so instead of failing."""
+    return pytest.mark.skipif(importlib.util.find_spec(mod) is None,
+                              reason=f"{mod} is not installed: reinstall the project's dependencies")
+
+
+needs_go = _parser("tree_sitter_go")
+needs_csharp = _parser("tree_sitter_c_sharp")
+
+
+def test_the_go_and_csharp_parsers_are_dependencies():
+    """A skip above must never hide a dropped dependency."""
+    toml = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    text = toml.read_text(encoding="utf-8")      # tomllib is 3.11+, and CI still runs 3.10
+    deps = text.split("dependencies = [", 1)[1].split("]", 1)[0]
+    assert '"tree-sitter-go' in deps and '"tree-sitter-c-sharp' in deps
+
 
 def _write(root, files: dict):
     for rel, text in files.items():
@@ -48,6 +70,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 '''
 
 
+@needs_go
 def test_go_method_on_a_struct_receives_its_arguments(tmp_path):
     found = _sqli(_kinds(_write(tmp_path, {"main.go": GO_METHOD})))
     assert [(f[1], f[2]) for f in found] == [("main.go", 7)]
@@ -80,6 +103,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 '''
 
 
+@needs_go
 def test_go_bare_call_resolves_in_its_own_package(tmp_path):
     # two packages both define NewProfile/Profile; only the caller's package has Load()
     _write(tmp_path, {
@@ -91,6 +115,7 @@ def test_go_bare_call_resolves_in_its_own_package(tmp_path):
     assert [(f[1], f[2]) for f in found] == [("vuln/sqli/profile.go", 8)]
 
 
+@needs_go
 def test_go_methods_declared_in_another_file(tmp_path):
     _write(tmp_path, {
         "types.go": 'package main\nimport "database/sql"\nvar DB *sql.DB\n'
@@ -118,6 +143,7 @@ public partial class P : System.Web.UI.Page {{
 '''
 
 
+@needs_csharp
 @pytest.mark.parametrize("decl,expr", [
     ("protected System.Web.UI.WebControls.TextBox txtEmail;", "txtEmail.Text"),
     ("protected global::System.Web.UI.WebControls.HiddenField hidId;", "hidId.Value"),
@@ -129,11 +155,13 @@ def test_csharp_web_form_input_is_attacker_data(tmp_path, decl, expr):
     assert [(f[1], f[2]) for f in found] == [("P.aspx.cs", 5)]
 
 
+@needs_csharp
 def test_csharp_label_text_is_not_input(tmp_path):
     page = _page("protected System.Web.UI.WebControls.Label lblName;", "lblName.Text")
     assert _sqli(_kinds(_write(tmp_path, {"P.aspx.cs": page}))) == []
 
 
+@needs_csharp
 def test_csharp_desktop_text_box_counts_as_local_input(tmp_path):
     form = '''using System.Data.SqlClient;
 public partial class F : System.Windows.Forms.Form {
@@ -184,6 +212,7 @@ namespace App {
 '''
 
 
+@needs_csharp
 @pytest.mark.parametrize("order", [("page", "designer"), ("designer", "page")])
 def test_csharp_partial_page_sees_designer_controls(tmp_path, order):
     # file names decide parse order; the controls must be found either way round
@@ -194,6 +223,7 @@ def test_csharp_partial_page_sees_designer_controls(tmp_path, order):
     assert [(f[1], f[2]) for f in found] == [("Db.cs", 8)]
 
 
+@needs_csharp
 def test_partial_class_members_are_merged():
     from corvex_sast.analysis.project import Project
     from corvex_sast.frontends import parse_file
