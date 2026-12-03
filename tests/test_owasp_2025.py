@@ -94,7 +94,7 @@ def test_compliance_uses_pci_dss_401_and_iso_27001_2022_numbers():
         assert m and 1 <= int(m.group(2)) <= iso_2022[m.group(1)], r["iso"]
     assert set(C._OWASP_FW) == set(O.OWASP_WEB_2025) | set(O.OWASP_API_2023)
     m = C.map_finding(_f("A03:2021"))
-    assert m["owasp"] == "A05:2025 – Injection" and m["pci"] == "6.2.4" and m["iso"] == "A.8.28"
+    assert m["owasp"] == "A05:2025 — Injection" and m["pci"] == "6.2.4" and m["iso"] == "A.8.28"
 
 
 def test_reports_name_the_editions():

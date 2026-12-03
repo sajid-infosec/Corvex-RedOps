@@ -28,8 +28,8 @@ def test_compliance_mapping():
     comp = compliance_summary(_eng())
     assert comp["total"] == 3
     assert comp["mapped"] == 2 and comp["unmapped"] == 1     # proprietary-x has no mapping
-    assert "A05:2025 – Injection" in comp["frameworks"]["owasp"]
-    assert "A04:2025 – Cryptographic Failures" in comp["frameworks"]["owasp"]
+    assert "A05:2025 — Injection" in comp["frameworks"]["owasp"]
+    assert "A04:2025 — Cryptographic Failures" in comp["frameworks"]["owasp"]
 
 
 def test_map_finding_cwe_and_category():
