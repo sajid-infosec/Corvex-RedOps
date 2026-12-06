@@ -65,6 +65,9 @@ def test_the_spec_hands_its_read_operations_to_the_checks():
                                     "http://lab-api.example:5000/users/v1/_debug"]
     assert m["privileged_endpoints"] == ["http://lab-api.example:5000/users/v1/_debug"]
     assert m["idor_endpoints"] == ["http://lab-api.example:5000/orders/{id}"]       # {username} isn't an id
+    # every single-key object endpoint is checked across signed-in users
+    assert m["object_endpoints"] == ["http://lab-api.example:5000/users/v1/{id}",
+                                     "http://lab-api.example:5000/orders/{id}"]
     assert m["api_secret_reads"] == ["http://lab-api.example:5000/users/v1/_debug"]
     # never a GET whose name says it changes something
     assert not any("createdb" in u or "reset" in u for v in m.values() if isinstance(v, list) for u in v)

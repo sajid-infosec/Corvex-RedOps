@@ -176,12 +176,41 @@ def test_bola_cross_identity_read():
         Identity(name="B", headers={"Authorization": "Bearer b"}, object_ids=["id-b"]),
     ]
     def handler(m, u, h, d):
-        # server returns data for ANY id regardless of caller (vulnerable)
+        # signed-in callers get ANY id regardless of owner (vulnerable); anonymous ones are refused
+        if not h.get("Authorization"):
+            return _resp(401, {}, '{"error": "sign in"}')
         return _resp(200, {}, json.dumps({"user": "victim", "email": "v@x.com"}))
     ctx = _ctx(FakeHttp(handler), identities=idents, idor_endpoints=["/api/user/{id}"])
     findings = BolaIdorCheck().run(ctx)
     assert findings and findings[0].severity == Severity.CRITICAL
     assert findings[0].category == "API1:2023"
+
+
+def test_bola_not_reported_for_objects_anyone_can_read():
+    # 6 Dec 2026: an object returned without credentials too is an unauthenticated exposure,
+    # reported on its own, not one user reaching another's object
+    idents = [Identity(name="A", headers={"Authorization": "Bearer a"}, object_ids=["id-a"]),
+              Identity(name="B", headers={"Authorization": "Bearer b"}, object_ids=["id-b"])]
+    http = FakeHttp(lambda m, u, h, d: _resp(200, {}, json.dumps({"user": "anyone"})))
+    assert BolaIdorCheck().run(_ctx(http, identities=idents, idor_endpoints=["/api/user/{id}"])) == []
+
+
+def test_bola_uses_the_spec_object_endpoints_and_encodes_the_key():
+    idents = [Identity(name="alice", headers={"Authorization": "Bearer a"}, object_ids=["Alice's book"]),
+              Identity(name="bob", headers={"Authorization": "Bearer b"}, object_ids=["Bob book 2"])]
+
+    def handler(m, u, h, d):
+        if not h.get("Authorization"):
+            return _resp(401, {}, '{"error": "sign in"}')
+        if "/books/v1/" in u:
+            return _resp(200, {}, json.dumps({"book_title": "x", "secret": "s"}))
+        return _resp(404, {}, '{"error": "not found"}')
+    http = FakeHttp(handler)
+    meta = {"object_endpoints": ["http://target/books/v1/{id}", "http://target/users/v1/{id}"]}
+    findings = BolaIdorCheck().run(_ctx(http, meta=meta, identities=idents, extra=meta))
+    assert [f.location for f in findings] == ["http://target/books/v1/{id}"]
+    assert "http://target/books/v1/Bob%20book%202" in [c[1] for c in http.calls]
+    assert len(findings[0].evidence) == 2              # alice→bob and bob→alice, one finding
 
 
 def test_bola_pass_when_forbidden():

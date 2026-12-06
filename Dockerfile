@@ -72,8 +72,17 @@ RUN ( apt-get update \
 RUN useradd --system --uid 10001 --user-group --home-dir /home/corvex --create-home --shell /usr/sbin/nologin corvex \
     && mkdir -p /app/data && chown -R corvex:corvex /app/data
 USER corvex
-RUN (command -v nuclei >/dev/null && nuclei -update-templates -silent) \
-    || echo "template set not downloaded — run 'nuclei -update-templates' in the container later"
+# The download can fail quietly (it exits 0 with an empty folder; seen on 6 Dec 2026), so check for
+# templates and try three times. The installer warns after the update if the set is still missing.
+RUN if command -v nuclei >/dev/null; then \
+      for try in 1 2 3; do \
+        nuclei -update-templates -silent -duc || true; \
+        [ -n "$(find "$HOME/nuclei-templates" -name '*.yaml' 2>/dev/null | head -n 1)" ] && break; \
+        sleep 15; \
+      done; \
+      [ -n "$(find "$HOME/nuclei-templates" -name '*.yaml' 2>/dev/null | head -n 1)" ] \
+        || echo "template set not downloaded — the installer will say how to fetch it"; \
+    fi
 
 EXPOSE 8080
 VOLUME ["/app/data"]

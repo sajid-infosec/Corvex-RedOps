@@ -342,3 +342,23 @@ def test_install_ps1_has_the_same_preflight_and_cleanup():
                  'Join-Path $env:LOCALAPPDATA "corvex-redops"', '"10001:10001"'):
         assert part in ps1, part
     assert ps1.index("Invoke-Preflight\n$Port") > ps1.index("function Invoke-Preflight")
+
+
+@pytest.mark.parametrize("templates, warned", [("0", True), ("1", False)])
+def test_an_update_says_when_the_template_set_is_missing(tmp_path, templates, warned):
+    # 6 Dec 2026: the template download in the image build left an empty folder without an error
+    script = (f'docker(){{ case "$*" in *"find "*) echo {templates};; *"command -v nuclei"*) return 0;; '
+              '*) return 0;; esac; }; check_template_set')
+    r = _sh(tmp_path, script)
+    assert r.returncode == 0
+    assert ("nuclei -update-templates" in r.stdout + r.stderr) is warned
+
+
+def test_remove_replaced_image_only_removes_the_image_it_replaced(tmp_path):
+    calls = tmp_path / "calls"
+    script = (f'docker(){{ echo "$*" >> "{calls}"; case "$*" in "image inspect"*) echo sha256:new;; esac; }}; '
+              'remove_replaced_image sha256:old; remove_replaced_image sha256:new; remove_replaced_image ""')
+    r = _sh(tmp_path, script)
+    assert r.returncode == 0
+    lines = calls.read_text().splitlines()
+    assert [c for c in lines if c.startswith("image rm")] == ["image rm sha256:old"]

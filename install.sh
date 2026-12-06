@@ -37,7 +37,6 @@ die()  { err "$*"; exit 1; }
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMPOSE_FILE="$REPO_DIR/deploy/docker-compose.yml"
-CONSOLE_IMAGE="corvex-redops:latest"   # the image deploy/docker-compose.yml builds
 COMPOSE_MOBILE_FILE="$REPO_DIR/deploy/docker-compose.publish-mobile.yml"
 ENV_FILE="$REPO_DIR/deploy/.env"
 # Native install (A5): its own venv and data, outside the checkout, run as an unprivileged
@@ -743,6 +742,20 @@ deploy_docker() { # returns 0 on a healthy stack
   fi
   [ "${AI_CHOICE:-0}" = 1 ] || compose --profile ai stop ai >/dev/null 2>&1 || true
   remove_replaced_image "$old_image"
+  check_template_set
+  return 0
+}
+
+# The template engine's download during the image build can fail without an error, leaving the
+# engine with nothing to run. Say so, with the command that fetches the set into the running console.
+check_template_set() {
+  local n
+  n="$($SUDO docker exec "$CONSOLE_CONTAINER" sh -c 'find "$HOME/nuclei-templates" -name "*.yaml" 2>/dev/null | head -n 1 | wc -l' 2>/dev/null || echo 0)"
+  if [ "${n:-0}" = "0" ] && $SUDO docker exec "$CONSOLE_CONTAINER" sh -c 'command -v nuclei' >/dev/null 2>&1; then
+    warn "The template set for template-based checks did not download during the build, so those checks"
+    warn "can't run yet. Fetch it into the running console with:"
+    warn "  sudo docker exec $CONSOLE_CONTAINER nuclei -update-templates"
+  fi
   return 0
 }
 
