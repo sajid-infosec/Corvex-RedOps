@@ -120,3 +120,30 @@ def test_no_warning_for_other_peers_or_a_trusted_gateway(tmp_path, monkeypatch, 
     with caplog.at_level("WARNING", logger="pentestiq"):
         TestClient(app2, client=("172.17.0.1", 4000)).get("/health")
     assert not [r for r in caplog.records if "default gateway" in r.getMessage()]
+
+
+@pytest.mark.parametrize("listen,warns", [("127.0.0.1", False), ("::1", False), ("localhost", False),
+                                          ("0.0.0.0", True), ("192.0.2.10", True), ("", True)])
+def test_no_gateway_warning_when_the_port_is_published_on_loopback_only(tmp_path, monkeypatch, caplog,
+                                                                         listen, warns):
+    # Docker publishes 127.0.0.1:8080 through its local proxy, so every browser on the machine arrives
+    # from the bridge gateway; only this machine can connect, so the warning would be noise (6 Dec 2026)
+    monkeypatch.setenv("CORVEX_LISTEN", listen)
+    app, _ = _gw_app(tmp_path, monkeypatch, "172.21.0.1")
+    with caplog.at_level("WARNING", logger="pentestiq"):
+        TestClient(app, client=("172.21.0.1", 4000)).get("/health")
+    assert bool([r for r in caplog.records if "default gateway" in r.getMessage()]) is warns
+
+
+def test_serve_gives_the_whole_process_one_data_directory():
+    # report building and imports find the refreshed known-exploited list through
+    # CORVEX_DATA_DIR; the Docker image sets it, and `corvex serve` sets it when it is missing
+    import inspect
+    from pathlib import Path
+    import pentestiq.cli as cli
+    src = inspect.getsource(cli.serve)
+    assert 'setdefault("CORVEX_DATA_DIR"' in src
+    dockerfile = (Path(__file__).resolve().parents[1] / "Dockerfile").read_text(encoding="utf-8")
+    assert "ENV CORVEX_DATA_DIR=/app/data" in dockerfile
+    compose = (Path(__file__).resolve().parents[1] / "deploy" / "docker-compose.yml").read_text(encoding="utf-8")
+    assert "CORVEX_LISTEN=${CORVEX_LISTEN:-127.0.0.1}" in compose

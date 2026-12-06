@@ -37,6 +37,7 @@ die()  { err "$*"; exit 1; }
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMPOSE_FILE="$REPO_DIR/deploy/docker-compose.yml"
+CONSOLE_IMAGE="corvex-redops:latest"   # the image deploy/docker-compose.yml builds
 COMPOSE_MOBILE_FILE="$REPO_DIR/deploy/docker-compose.publish-mobile.yml"
 ENV_FILE="$REPO_DIR/deploy/.env"
 # Native install (A5): its own venv and data, outside the checkout, run as an unprivileged
@@ -708,8 +709,23 @@ show_docker_logs() {
   compose logs --no-color --tail 30 console 2>/dev/null | sed 's/^/    /' >&2 || true
 }
 
+console_image_id() { # the image ID corvex-redops:latest points at now (empty if none)
+  $SUDO docker image inspect -f '{{.Id}}' "$CONSOLE_IMAGE" 2>/dev/null || true
+}
+# Each rebuild leaves the image it replaced behind, untagged: about 2.5 GB per update. Once the new
+# console is healthy, remove that one image (only it, and only when no container still uses it).
+remove_replaced_image() { # $1 = image ID before the build
+  local old="$1" new; new="$(console_image_id)"
+  [ -n "$old" ] && [ -n "$new" ] && [ "$old" != "$new" ] || return 0
+  if $SUDO docker image rm "$old" >/dev/null 2>&1; then
+    log "Removed the previous console image (${old#sha256:}) to free its disk space."
+  fi
+  return 0
+}
+
 deploy_docker() { # returns 0 on a healthy stack
   [ -f "$COMPOSE_FILE" ] || { warn "compose file not found: $COMPOSE_FILE"; return 1; }
+  local old_image; old_image="$(console_image_id)"
   log "Building the console image (the first run can take several minutes)…"
   if ! compose build; then warn "The image build failed (the running deployment, if any, is untouched)."; return 1; fi
   log "Pulling the other images…"
@@ -726,6 +742,7 @@ deploy_docker() { # returns 0 on a healthy stack
     warn "The console didn't become healthy."; show_docker_logs; rollback_docker; return 1
   fi
   [ "${AI_CHOICE:-0}" = 1 ] || compose --profile ai stop ai >/dev/null 2>&1 || true
+  remove_replaced_image "$old_image"
   return 0
 }
 

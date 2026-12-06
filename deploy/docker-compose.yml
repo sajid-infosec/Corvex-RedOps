@@ -56,6 +56,9 @@ services:
       - CORVEX_REGISTRY_URL=${CORVEX_REGISTRY_URL:-https://corvex-redops.com/registry}
       # 1 when the console listens beyond 127.0.0.1 (install.sh --listen): sign-up also asks for the setup code
       - CORVEX_SETUP_CODE_REQUIRED=${CORVEX_SETUP_CODE_REQUIRED:-0}
+      # the address the port is published on (install.sh --listen): on 127.0.0.1 every request comes
+      # through Docker's local proxy, so the "shared gateway address" warning doesn't apply
+      - CORVEX_LISTEN=${CORVEX_LISTEN:-127.0.0.1}
       # threat-intel lookups: 1 = never fetch (isolated networks); refresh the known-exploited and
       # public-exploit lists when older than N days, checked daily (0 = only when asked)
       - CORVEX_INTEL_OFFLINE=${CORVEX_INTEL_OFFLINE:-0}
