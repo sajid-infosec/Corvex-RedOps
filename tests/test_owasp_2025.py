@@ -101,10 +101,10 @@ def test_reports_name_the_editions():
     from pentestiq.reporting import knowledge as K
     assert K.owasp_of(_f("A10:2021")) == ("A01:2025", "Broken Access Control")
     assert K.owasp_of(_f("open-port")) is None
-    src = "".join((ROOT / "pentestiq/reporting" / n).read_text() for n in ("report.py", "pdf_report.py", "docx_report.py"))
+    src = "".join((ROOT / "pentestiq/reporting" / n).read_text(encoding="utf-8") for n in ("report.py", "pdf_report.py", "docx_report.py"))
     assert "OWASP Top 10 (2025) Reference" in src and "(2021) Reference" not in src
     assert '"PCI DSS 4.0.1"' in src and '"ISO/IEC 27001:2022"' in src
-    assert "OWASP Top 10 (2025) + OWASP API Security Top 10 (2023)" in (ROOT / "pentestiq/reporting/model.py").read_text()
+    assert "OWASP Top 10 (2025) + OWASP API Security Top 10 (2023)" in (ROOT / "pentestiq/reporting/model.py").read_text(encoding="utf-8")
 
 
 def test_tickets_show_the_2025_category():
@@ -114,7 +114,7 @@ def test_tickets_show_the_2025_category():
 
 
 def test_console_mirrors_the_python_mapping():
-    html = (ROOT / "pentestiq/api/static/index.html").read_text()
+    html = (ROOT / "pentestiq/api/static/index.html").read_text(encoding="utf-8")
     slug = re.search(r"const _OWASPMAP=\{(.*?)\};", html).group(1)
     pairs = dict(re.findall(r'"?([\w-]+)"?:"([^"]+)"', slug))
     assert pairs == SLUG_TO_OWASP
