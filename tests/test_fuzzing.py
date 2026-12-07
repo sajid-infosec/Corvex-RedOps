@@ -174,6 +174,32 @@ def test_nosqli_error_detector():
     assert hit and hit["cwe"] == "CWE-943"
 
 
+def test_nosqli_ignores_a_reflected_payload():
+    # A WordPress login form echoes redirect_to into a hidden field, entity-encoding the quote as
+    # &#039;; the bare $gt/$ne operators in the reflection must not be read as an engine error
+    # (critical false positive seen against the WordPress lab, 7 Dec 2026).
+    import html as _h
+    shell = ('<html><body><form name="loginform">'
+             '<input type="hidden" name="redirect_to" value="{v}">'
+             '<input type="text" name="user_login"></form></body></html>')
+
+    def send(v):
+        return _resp(200, shell.format(v=_h.escape(v).replace("&#x27;", "&#039;")))
+
+    base = _resp(200, shell.format(v=""))
+    hit = NoSqliDetector().probe(send, _IP("GET", "http://t/wp-login.php", "query", "redirect_to"),
+                                 base, _Ctx())
+    assert hit is None
+
+
+def test_nosqli_error_survives_entity_encoding():
+    # a genuine engine error is still caught even when the surrounding payload is entity-encoded
+    def send(v):
+        return _resp(500, "Fatal: MongoServerError: E11000 duplicate key") if "$" in v else _resp(200, "ok")
+    hit = NoSqliDetector().probe(send, _IP("GET", "http://t/n", "query", "q"), _resp(200, "ok"), _Ctx())
+    assert hit and hit["cwe"] == "CWE-943"
+
+
 def test_nosqli_boolean_detector():
     def send(v):
         if "'1'=='1" in v or "1==1" in v:
