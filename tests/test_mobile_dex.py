@@ -404,3 +404,31 @@ def test_a_damaged_dex_never_stops_the_analysis(tmp_path, name):
     titles = [f.title for f in analyze_apk(Asset(type=AssetType.MOBILE, identifier=str(p)), str(p))]
     assert any("Hardcoded secret" in t for t in titles)          # raw string scan still runs
     assert any(t.startswith("Cleartext") for t in titles)
+
+
+def test_static_iv_from_constant_string():
+    # IvParameterSpec("1234567890123456".getBytes()) — classic fixed IV
+    d = Dex()
+    d.cls(APP + "Enc;", {"enc": d.const_string("1234567890123456")
+                         + d.invoke("Ljava/lang/String;", "getBytes")
+                         + d.invoke("Ljavax/crypto/spec/IvParameterSpec;", "<init>") + RET})
+    hits = _hits(d)
+    assert "static_iv" in hits
+    assert hits["static_iv"][0].detail.startswith("IvParameterSpec")
+
+
+def test_iv_from_ciphertext_bytes_not_flagged():
+    # IV sliced out of the ciphertext (random IV stored with the message) is correct usage
+    d = Dex()
+    d.cls(APP + "Dec;", {"dec": d.invoke("Ljava/util/Arrays;", "copyOfRange")
+                         + d.invoke("Ljavax/crypto/spec/IvParameterSpec;", "<init>") + RET})
+    assert "static_iv" not in _hits(d)
+
+
+def test_iv_getbytes_on_short_label_not_flagged():
+    # a non-block-length literal going through getBytes is not an IV — stay precise
+    d = Dex()
+    d.cls(APP + "E2;", {"m": d.const_string("hello")
+                        + d.invoke("Ljava/lang/String;", "getBytes")
+                        + d.invoke("Ljavax/crypto/spec/IvParameterSpec;", "<init>") + RET})
+    assert "static_iv" not in _hits(d)
