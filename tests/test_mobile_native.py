@@ -9,7 +9,7 @@ import zipfile
 import pytest
 
 from pentestiq.integrations.mobile_native import (
-    analyze_apk, analyze_ipa, analyze_mobile, parse_axml,
+    analyze_apk, analyze_ipa, analyze_mobile, parse_axml, _ipa_provision_findings,
     _apk_manifest_findings, _attr_name)
 from pentestiq.models import Asset, AssetType, Severity
 
@@ -246,3 +246,26 @@ def test_ipa_hardened_binary_quiet(tmp_path):
     assert "position-independent" not in titles
     assert "stack-smashing" not in titles
     assert "Cleartext" not in titles
+
+
+def _provision(entitlements, provisioned=False):
+    prof = {"Entitlements": entitlements}
+    if provisioned:
+        prof["ProvisionedDevices"] = ["deadbeef"]
+    return b"0\x82DER-CMS-WRAPPER" + plistlib.dumps(prof) + b"\x00\x00"
+
+
+def test_ipa_provision_entitlements_flagged():
+    blob = _provision({"get-task-allow": True, "application-identifier": "TEAMID.*",
+                       "keychain-access-groups": ["TEAMID.*"]}, provisioned=True)
+    titles = " | ".join(f.title for f in _ipa_provision_findings(_asset("p"), blob, "p.mobileprovision"))
+    assert "get-task-allow=true" in titles
+    assert "development (ad-hoc) build" in titles
+    assert "Wildcard application-identifier" in titles
+    assert "Wildcard keychain-access-groups" in titles
+
+
+def test_ipa_provision_distribution_profile_quiet():
+    blob = _provision({"get-task-allow": False, "application-identifier": "TEAMID.com.app",
+                       "keychain-access-groups": ["TEAMID.com.app"]})
+    assert _ipa_provision_findings(_asset("p"), blob, "p") == []
