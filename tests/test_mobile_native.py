@@ -6,6 +6,8 @@ import plistlib
 import struct
 import zipfile
 
+import pytest
+
 from pentestiq.integrations.mobile_native import (
     analyze_apk, analyze_ipa, analyze_mobile, parse_axml,
     _apk_manifest_findings, _attr_name)
@@ -202,3 +204,45 @@ def test_analyze_mobile_dispatch(tmp_path):
     a = tmp_path / "x.apk"; a.write_bytes(_make_apk(with_manifest=False))
     assert isinstance(analyze_mobile(_asset(str(a)), str(a)), list)
     assert analyze_mobile(_asset("x.txt"), "x.txt") == []
+
+
+def _macho(pie=True, canary=True):
+    # minimal 64-bit thin Mach-O; MH_PIE=0x200000; canary via the __stack_chk_fail symbol string
+    hdr = struct.pack("<IiiIIIII", 0xfeedfacf, 0x0100000c, 0, 2, 0, 0, (0x200000 if pie else 0), 0)
+    return hdr + (b"\x00__stack_chk_fail\x00" if canary else b"\x00nostackguard\x00")
+
+
+def _ipa_with(info, pie=True, canary=True):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("Payload/MyApp.app/Info.plist", plistlib.dumps(info, fmt=plistlib.FMT_BINARY))
+        z.writestr("Payload/MyApp.app/MyApp", _macho(pie, canary))
+    return buf.getvalue()
+
+
+def test_ipa_binary_hardening_flagged(tmp_path):
+    # Mach-O parsing lives in the Premium desktop engine; skip where it isn't present
+    pytest.importorskip("pentestiq.integrations.desktop_native")
+    p = tmp_path / "weak.ipa"
+    p.write_bytes(_ipa_with({"CFBundleExecutable": "MyApp",
+                             "NSAppTransportSecurity": {"NSAllowsArbitraryLoadsInWebContent": True}},
+                            pie=False, canary=False))
+    titles = " | ".join(f.title for f in analyze_ipa(_asset(str(p)), str(p)))
+    assert "not position-independent" in titles        # PIE off
+    assert "no stack-smashing protection" in titles     # no canary
+    assert "web content" in titles                       # NSAllowsArbitraryLoadsInWebContent
+
+
+def test_ipa_hardened_binary_quiet(tmp_path):
+    # a PIE, canary-protected binary with a plain XML plist must not flag PIE/canary,
+    # and the Apple PropertyList DTD URL must not be reported as a cleartext endpoint
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("Payload/MyApp.app/Info.plist", plistlib.dumps({"CFBundleExecutable": "MyApp"}))  # XML
+        z.writestr("Payload/MyApp.app/MyApp", _macho(pie=True, canary=True))
+    p = tmp_path / "hard.ipa"
+    p.write_bytes(buf.getvalue())
+    titles = " | ".join(f.title for f in analyze_ipa(_asset(str(p)), str(p)))
+    assert "position-independent" not in titles
+    assert "stack-smashing" not in titles
+    assert "Cleartext" not in titles
