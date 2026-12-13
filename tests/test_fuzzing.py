@@ -33,6 +33,36 @@ def test_sqli_error_detector():
     assert hit and hit["class"].startswith("SQL injection (error")
 
 
+def test_sqli_error_detector_node_sqlite_escaped_page():
+    # Node's sqlite3 error inside an Express error page that HTML-escapes the quotes
+    def send(v):
+        if "')" in v:
+            return _resp(500, "<title>Error: SQLITE_ERROR: near &quot;)&quot;: syntax error</title>")
+        return _resp(200, '{"status":"success","data":[]}')
+    hit = SqliErrorDetector().probe(send, InjectionPoint("GET", "u", "query", "q"),
+                                    _resp(200, '{"status":"success","data":[]}'), _Ctx())
+    assert hit and hit["class"].startswith("SQL injection (error") and "SQLite" in hit["evidence"]
+
+
+@pytest.mark.parametrize("body", [
+    'near "%": syntax error',                         # bare SQLite message, no error code
+    "SequelizeDatabaseError: SQLITE_ERROR: unrecognized token",
+    "SQLite3::SQLException: near \"'\": syntax error",
+])
+def test_sqli_error_detector_other_sqlite_surfaces(body):
+    def send(v):
+        return _resp(500, body) if "'" in v else _resp(200, "ok")
+    assert SqliErrorDetector().probe(send, InjectionPoint("GET", "u", "query", "q"), _resp(200, "ok"), _Ctx())
+
+
+def test_sqli_error_detector_ignores_sqlite_text_already_on_the_page():
+    page = "<p>Troubleshooting: SQLITE_ERROR means the query failed.</p>"
+    def send(v):
+        return _resp(200, page)
+    assert SqliErrorDetector().probe(send, InjectionPoint("GET", "u", "query", "q"),
+                                     _resp(200, page), _Ctx()) is None
+
+
 def test_xss_reflected_detector():
     def send(v):
         return _resp(200, f"<html>results for {v}</html>")     # reflects raw
@@ -99,6 +129,17 @@ class _Vuln(BaseHTTPRequestHandler):
                               "that corresponds to your MySQL server version near '%s'" % v), 500
             else:
                 body = f"<div>results for {v}</div>"
+        elif path == "/rest/products/search":        # Node + sqlite3, as OWASP Juice Shop
+            v = val("q")
+            tok = next((t for t in (")", ";", '"') if "'" + t in v), None)
+            if tok:                                  # unbalanced quote breaks the LIKE clause
+                tok = tok.replace('"', "&quot;")
+                msg = f"SQLITE_ERROR: near &quot;{tok}&quot;: syntax error"
+                body, code = (f"<html><head><title>Error: {msg}</title></head><body>"
+                              f"<h1>Juice Shop (Express ^4.21)</h1><h2><em>500</em> Error: {msg}</h2>"
+                              "</body></html>"), 500
+            else:                                    # a lone quote still parses
+                body = '{"status":"success","data":[]}'
         elif path == "/item":                        # boolean + time SQLi
             v = val("id")
             low = v.lower()
@@ -157,6 +198,18 @@ def test_fuzzer_end_to_end_all_classes(vuln_server):
     assert "Path traversal / LFI" in classes
     assert "Server-side template injection" in classes
     assert "OS command injection" in classes
+
+
+def test_fuzzer_finds_node_sqlite_injection_end_to_end(vuln_server):
+    # the OWASP Juice Shop product search: a quote plus ")" breaks the LIKE clause
+    base = vuln_server
+    asset = Asset(type=AssetType.WEB, identifier=base)
+    ctx = CheckContext(asset=asset, base_url=base, http=RealHttpClient(timeout=10), allow_active=True)
+    point = InjectionPoint("GET", f"{base}/rest/products/search", "query", "q",
+                           base_params={"q": "apple"})
+    findings = InjectionFuzzer(http=RealHttpClient(timeout=10)).run([point], ctx)
+    sqli = [f for f in findings if f["class"].startswith("SQL injection (error")]
+    assert sqli and "SQLite" in sqli[0]["evidence"], findings
 
 
 # ---------------------------------------------- unit: new detector classes

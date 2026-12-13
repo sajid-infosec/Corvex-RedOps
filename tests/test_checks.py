@@ -129,6 +129,14 @@ def test_error_handling_leaks_java_trace():
     assert findings and "Java" in findings[0].title
 
 
+def test_error_handling_leaks_node_sqlite_error():
+    # an Express error page around Node's sqlite3 error (OWASP Juice Shop)
+    body = "<title>Error: SQLITE_ERROR: near &quot;)&quot;: syntax error</title>"
+    http = FakeHttp(lambda m, u, h, d: _resp(500, {}, body))
+    findings = ErrorHandlingCheck().run(_ctx(http))
+    assert findings and "SQL error" in findings[0].title
+
+
 # --------------------------------------------------------------------------- jwt
 def test_decode_and_crack_weak_secret():
     tok = _make_jwt({"alg": "HS256"}, {"role": "user"}, secret="secret")
