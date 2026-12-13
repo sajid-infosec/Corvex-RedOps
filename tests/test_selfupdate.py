@@ -88,3 +88,32 @@ def test_update_endpoints_require_auth(ctx):
     assert ctx.post("/update/feeds").status_code == 401
     assert ctx.post("/update/apply").status_code == 401
     assert ctx.post("/update/check").status_code == 401
+
+
+# ---- container installs: which build is running, and how to update it --------------------
+def test_container_status_names_its_build_and_the_update_steps(monkeypatch):
+    """Live console run: "Check for updates" in Docker only said it could not self-check."""
+    monkeypatch.setattr(selfupdate, "in_container", lambda: True)
+    monkeypatch.setenv("CORVEX_BUILD_COMMIT", "0074f8c1a2b3d4e5")
+    monkeypatch.setenv("CORVEX_BUILD_DATE", "2026-12-10")
+    st = selfupdate.update_status(None)
+    assert st["mode"] == "docker" and st["build"] == {"commit": "0074f8c1a2b3", "date": "2026-12-10"}
+    assert "git pull" in st["update_hint"] and "install.sh --update" in st["update_hint"]
+    monkeypatch.delenv("CORVEX_BUILD_COMMIT")
+    assert selfupdate.update_status(None)["build"]["commit"] is None
+
+
+def test_native_status_has_no_container_hint(monkeypatch):
+    monkeypatch.setattr(selfupdate, "in_container", lambda: False)
+    assert "update_hint" not in selfupdate.update_status(None)
+
+
+def test_the_image_is_stamped_with_the_checkout_it_was_built_from():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    docker = (root / "Dockerfile").read_text(encoding="utf-8")
+    compose = (root / "deploy" / "docker-compose.yml").read_text(encoding="utf-8")
+    installer = (root / "install.sh").read_text(encoding="utf-8")
+    assert "ARG CORVEX_BUILD_COMMIT" in docker and "ENV CORVEX_BUILD_COMMIT=$CORVEX_BUILD_COMMIT" in docker
+    assert "CORVEX_BUILD_COMMIT: ${CORVEX_BUILD_COMMIT:-}" in compose
+    assert 'CORVEX_BUILD_COMMIT="$(build_commit)"' in installer

@@ -38,6 +38,7 @@ die()  { err "$*"; exit 1; }
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMPOSE_FILE="$REPO_DIR/deploy/docker-compose.yml"
 COMPOSE_MOBILE_FILE="$REPO_DIR/deploy/docker-compose.publish-mobile.yml"
+COMPOSE_CAPTURE_FILE="$REPO_DIR/deploy/docker-compose.publish-capture.yml"   # Premium only
 ENV_FILE="$REPO_DIR/deploy/.env"
 # Native install (A5): its own venv and data, outside the checkout, run as an unprivileged
 # user under systemd. Every path can be overridden (the test suite points them at a temp dir).
@@ -65,6 +66,7 @@ PORT="8080";  PORT_SET=0
 LISTEN="127.0.0.1"; LISTEN_SET=0     # console bind address; 0.0.0.0 is opt-in (--listen)
 TRUSTED_PROXY=""                     # extra reverse proxies (--trusted-proxy), added to loopback
 PUBLISH_MOBILE=0; MOBILE_PORT="8000"; MOBILE_PORT_SET=0
+PUBLISH_CAPTURE=0; CAPTURE_PORT="8083"; CAPTURE_PORT_SET=0
 ACTION="up"
 ENGINE="auto"                        # auto | docker | native
 AI_CHOICE=""                         # "" = ask (in a terminal), 1 = --ai, 0 = --no-ai
@@ -97,6 +99,11 @@ Usage:
                                      also publish the mobile-analysis engine on 127.0.0.1:PORT
                                      (default 8000). Off by default: the console reaches it on
                                      the compose network.
+  sudo ./install.sh --publish-capture [PORT]
+                                     Premium: make the Deep Scan capture proxy reachable from a
+                                     browser on this host, on 127.0.0.1:PORT (default 8083). The
+                                     browser's proxy password is CORVEX_DEEPSCAN_PROXY_TOKEN in
+                                     deploy/.env (created if missing). Pass it again on --update.
   sudo ./install.sh --ai             install the local AI model (Docker only; ~5 GB, 8 GB free memory)
   sudo ./install.sh --no-ai          don't (without either flag, a terminal is asked; CI/pipes: no)
   sudo ./install.sh --native         force the native (no-Docker) install
@@ -118,6 +125,10 @@ parse_args() {
         PUBLISH_MOBILE=1
         case "${2:-}" in [0-9]*) MOBILE_PORT="$2"; MOBILE_PORT_SET=1; shift;; esac
         shift;;
+      --publish-capture)
+        PUBLISH_CAPTURE=1
+        case "${2:-}" in [0-9]*) CAPTURE_PORT="$2"; CAPTURE_PORT_SET=1; shift;; esac
+        shift;;
       --down) ACTION="down"; shift;;
       --ai) AI_CHOICE=1; shift;;
       --no-ai) AI_CHOICE=0; shift;;
@@ -135,6 +146,9 @@ validate_args() {
   case "$PORT" in *[!0-9]*|"") die "invalid --port: $PORT";; esac
   [ "$PORT" -ge 1 ] && [ "$PORT" -le 65535 ] || die "invalid --port: $PORT (1-65535)"
   case "$MOBILE_PORT" in *[!0-9]*|"") die "invalid --publish-mobile port: $MOBILE_PORT";; esac
+  case "$CAPTURE_PORT" in *[!0-9]*|"") die "invalid --publish-capture port: $CAPTURE_PORT";; esac
+  [ "$PUBLISH_CAPTURE" = 0 ] || [ -f "$COMPOSE_CAPTURE_FILE" ] \
+    || die "--publish-capture: this edition has no Deep Scan capture proxy to publish (it is part of Premium)."
   # --listen is an IP address (v4 or v6) or "localhost" — nothing else reaches the env file
   case "$LISTEN" in
     localhost) ;;
@@ -424,6 +438,10 @@ preflight() {
     MOBILE_PORT="$(resolve_port "$MOBILE_PORT" "$MOBILE_PORT_SET" --publish-mobile)" || exit 1
     ok "Mobile-analysis engine port: 127.0.0.1:$MOBILE_PORT."
   fi
+  if [ "$PUBLISH_CAPTURE" = 1 ] && [ "$ENGINE" != native ]; then
+    CAPTURE_PORT="$(resolve_port "$CAPTURE_PORT" "$CAPTURE_PORT_SET" --publish-capture)" || exit 1
+    ok "Capture proxy port: 127.0.0.1:$CAPTURE_PORT."
+  fi
   ok "Preflight passed."
 }
 
@@ -590,6 +608,10 @@ sync_env() { # the env file follows this run's port / listen / proxies / AI choi
   [ -n "$(env_get CORVEX_AI)" ] || env_set CORVEX_AI 0
   [ -n "$(env_get OLLAMA_URL)" ] || env_set OLLAMA_URL "http://ai:11434"
   [ -n "$(env_get CORVEX_AI_MODEL)" ] || env_set CORVEX_AI_MODEL "$AI_MODEL"
+  # the published capture proxy refuses connections without its access token (the browser's proxy password)
+  if [ "$PUBLISH_CAPTURE" = 1 ] && [ -z "$(env_get CORVEX_DEEPSCAN_PROXY_TOKEN)" ]; then
+    env_set CORVEX_DEEPSCAN_PROXY_TOKEN "$(gen_secret)"
+  fi
   return 0
 }
 
@@ -613,7 +635,11 @@ proxy_trust_warning() {
 compose_files() { # the -f arguments for this deployment
   printf -- '-f\n%s\n' "$COMPOSE_FILE"
   [ "$PUBLISH_MOBILE" = 1 ] && printf -- '-f\n%s\n' "$COMPOSE_MOBILE_FILE"
+  [ "$PUBLISH_CAPTURE" = 1 ] && printf -- '-f\n%s\n' "$COMPOSE_CAPTURE_FILE"
   return 0
+}
+build_commit() { # the checkout's commit, stamped into the image (empty when this is not a git checkout)
+  git -C "$REPO_DIR" -c safe.directory="$REPO_DIR" rev-parse --short=12 HEAD 2>/dev/null || true
 }
 compose() { # compose ARGS… — the deployment's compose command (profiles from AI_CHOICE)
   local files=() f
@@ -621,6 +647,8 @@ compose() { # compose ARGS… — the deployment's compose command (profiles fro
   local profile=(); [ "${AI_CHOICE:-0}" = 1 ] && profile=(--profile ai)
   # shellcheck disable=SC2086
   $SUDO env DOCKER_BUILDKIT=0 COMPOSE_DOCKER_CLI_BUILD=0 CORVEX_MOBILE_PORT="$MOBILE_PORT" \
+    CORVEX_DEEPSCAN_PROXY_PORT="$CAPTURE_PORT" \
+    CORVEX_BUILD_COMMIT="$(build_commit)" CORVEX_BUILD_DATE="$(date -u +%Y-%m-%d 2>/dev/null)" \
     ${DC_BIN:-docker compose} --env-file "$ENV_FILE" "${files[@]}" ${profile[@]+"${profile[@]}"} "$@"
 }
 
@@ -1266,6 +1294,8 @@ summary() {
   fi
   [ "$PUBLISH_MOBILE" = 1 ] && [ "${ENGINE_USED:-docker}" = docker ] \
     && printf "  Mobile engine: ${c_blue}http://127.0.0.1:%s${c_off}   (--publish-mobile)\n" "$MOBILE_PORT"
+  [ "$PUBLISH_CAPTURE" = 1 ] && [ "${ENGINE_USED:-docker}" = docker ] \
+    && printf "  Capture proxy: ${c_blue}127.0.0.1:%s${c_off}   (--publish-capture; proxy password: CORVEX_DEEPSCAN_PROXY_TOKEN in %s)\n" "$CAPTURE_PORT" "$ENV_FILE"
   case "$AI_STATUS" in
     ready)     printf "  AI          : ${c_grn}ready${c_off} — local model %s\n" "$AI_MODEL";;
     skipped:*) printf "  AI          : ${c_dim}%s${c_off}\n" "${AI_STATUS#skipped: }";;

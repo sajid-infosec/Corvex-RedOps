@@ -34,6 +34,9 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+      args:
+        CORVEX_BUILD_COMMIT: ${CORVEX_BUILD_COMMIT:-}
+        CORVEX_BUILD_DATE: ${CORVEX_BUILD_DATE:-}
     image: corvex-redops:latest
     container_name: corvex-redops-console
     depends_on:
