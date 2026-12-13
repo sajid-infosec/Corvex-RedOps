@@ -156,3 +156,16 @@ def test_api_update(ctx, monkeypatch, tpldir):
     r = c.post("/tools/nuclei/update", headers=H)
     assert r.status_code == 200 and r.json()["version"] == "10.2.3"
     assert r.json()["coverage"]["total"] == 3
+
+
+def test_template_update_never_disables_the_download(tpldir):
+    """With -duc the engine skips -update-templates and still exits 0: the console image shipped
+    with no templates (checked on v3.11.1 in the live console, 13 Dec 2026)."""
+    calls = {}
+    mgr = NucleiTemplateManager(templates_dir=str(tpldir), run_fn=lambda cmd: (calls.setdefault("cmd", cmd), (0, ""))[1])
+    mgr.update()
+    assert "-update-templates" in calls["cmd"] and "-duc" not in calls["cmd"]
+    from pathlib import Path
+    docker = (Path(__file__).resolve().parents[1] / "Dockerfile").read_text(encoding="utf-8")
+    update_lines = [ln for ln in docker.splitlines() if "-update-templates" in ln and not ln.lstrip().startswith("#")]
+    assert update_lines and not any("-duc" in ln for ln in update_lines)

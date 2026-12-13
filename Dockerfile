@@ -73,10 +73,11 @@ RUN useradd --system --uid 10001 --user-group --home-dir /home/corvex --create-h
     && mkdir -p /app/data && chown -R corvex:corvex /app/data
 USER corvex
 # The download can fail quietly (it exits 0 with an empty folder; seen on 6 Dec 2026), so check for
-# templates and try three times. The installer warns after the update if the set is still missing.
+# templates and try three times. Never add -duc here: with it, -update-templates installs nothing
+# and still exits 0 (v3.11.1, 13 Dec 2026). The installer warns after the update if the set is still missing.
 RUN if command -v nuclei >/dev/null; then \
       for try in 1 2 3; do \
-        nuclei -update-templates -silent -duc || true; \
+        nuclei -update-templates -silent || true; \
         [ -n "$(find "$HOME/nuclei-templates" -name '*.yaml' 2>/dev/null | head -n 1)" ] && break; \
         sleep 15; \
       done; \
