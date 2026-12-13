@@ -84,6 +84,10 @@ KINDS: dict[str, dict] = {
                       owasp21="A07:2021", owasp25="A04:2025",
                       fix="Keep certificate and hostname verification on; pin or add the CA instead of "
                           "disabling checks.", taint=False),
+    "hardcodedkey": dict(title="Hard-coded signing key", cwe=321, severity="high", owasp21="A02:2021",
+                         owasp25="A04:2025", fix="Load SECRET_KEY / JWT secrets from the environment or a "
+                                                 "secrets manager, and rotate any key that was committed.",
+                         taint=False),
     "jwt": dict(title="JWT signature not verified", cwe=347, severity="high", owasp21="A08:2021",
                 owasp25="A08:2025", fix="Always verify JWT signatures with an explicit algorithm list; "
                                         "never accept alg=none.", taint=False),

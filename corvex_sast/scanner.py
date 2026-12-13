@@ -64,6 +64,9 @@ def scan(path: str, config: ScanConfig | None = None) -> ScanResult:
             modules.append(mod)
     project = Project(modules, base)
     project.load_properties(base, configs)
+    if os.path.isdir(root):
+        from .analysis.openapi import find_operations
+        project.api_operations = find_operations(root, dcfg.exclude_dirs)
     active = {k: v for k, v in specs.items() if any(m.lang == k for m in modules)}
     res.rules_run = sum(s.rule_count for s in active.values())
     interp = Interp(project, active, max_depth=cfg.max_call_depth, time_budget_s=cfg.time_budget_s,

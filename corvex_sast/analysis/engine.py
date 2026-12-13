@@ -280,6 +280,8 @@ class Interp:
                 for tg in s.targets:
                     if type(tg) is ir.Name and _SECURITY_NAME.search(tg.id) and tg.id in env2:
                         self._weak_secret(env2[tg.id], s.loc, ctx, f"'{tg.id}'")
+            if ctx.lang == "python" and not s.aug_op:
+                self._hardcoded_signing_key(s, ctx)
             return env2
         if t is ir.ExprStmt:
             self.eval(s.expr, env, ctx)
@@ -1981,6 +1983,20 @@ class Interp:
                          d.confidence if "approx" not in actual.flags else "medium")
 
     # ================================================================ reporting
+    def _hardcoded_signing_key(self, s, ctx):
+        """A framework signing key (Flask / Django SECRET_KEY, a JWT secret) set to a
+        string literal: anyone with the source can forge sessions and tokens."""
+        v = s.value
+        if type(v) is not ir.Const or not isinstance(v.value, str) or not v.value.strip():
+            return
+        for tg in s.targets:
+            name = _assigned_key(tg)
+            if name and _SIGNING_KEY.match(name):
+                self._record("hardcodedkey", ctx.lang, ctx.module.path, s.loc.line, s.loc.col,
+                             s.loc.end_line or s.loc.line, [], None,
+                             f"{name} is set to a string literal in the source", "high")
+                return
+
     def _weak_secret(self, v, loc, ctx, what):
         """A token / secret / nonce built from a non-cryptographic random generator."""
         if any(t.kind == "weakrand" for t in v.all_taint()):
@@ -2039,6 +2055,21 @@ class Interp:
 
 
 # ====================================================================== helpers
+_SIGNING_KEY = re.compile(r"(?i)^(?:secret_key|jwt_secret(?:_key)?|session_secret(?:_key)?|"
+                          r"security_password_salt|wtf_csrf_secret_key)$")
+
+
+def _assigned_key(tg):
+    """The name a value is stored under: NAME = ..., obj.name = ..., obj['name'] = ..."""
+    if type(tg) is ir.Name:
+        return tg.id
+    if type(tg) is ir.Attr:
+        return tg.name
+    if type(tg) is ir.Index and type(tg.index) is ir.Const and isinstance(tg.index.value, str):
+        return tg.index.value
+    return None
+
+
 _SECURITY_NAME = re.compile(r"(?i)(token|secret|passw|nonce|salt|otp|csrf|xsrf|session_?id|api_?key|"
                             r"reset_?(code|key|link)|auth_?code|verification_?code|activation_?(code|key))")
 

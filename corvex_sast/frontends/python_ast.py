@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import warnings
 import sys
 
 from .. import ir
@@ -23,7 +24,9 @@ def module_name(relpath: str) -> str:
 
 
 def parse(source: str, relpath: str) -> ir.Module:
-    tree = ast.parse(source, filename=relpath)   # SyntaxError propagates to the caller
+    with warnings.catch_warnings():              # warnings about the scanned code are not ours to print
+        warnings.simplefilter("ignore", SyntaxWarning)
+        tree = ast.parse(source, filename=relpath)   # SyntaxError propagates to the caller
     return Lowerer(relpath, source).lower_module(tree)
 
 

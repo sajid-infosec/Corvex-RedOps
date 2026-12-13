@@ -36,7 +36,8 @@ def rule_catalog() -> list:
     from .catalog import KINDS
     out = []
     for lang, spec in get_specs().items():
-        kinds = sorted({s.vuln for s in spec.sinks} | {c.vuln for c in spec.checks} | {s.vuln for s in spec.stores})
+        kinds = sorted({s.vuln for s in spec.sinks} | {c.vuln for c in spec.checks} | {s.vuln for s in spec.stores}
+                       | set(spec.engine_kinds))
         if spec.route_return_xss:
             kinds = sorted(set(kinds) | {"xss"})
         for k in kinds:

@@ -11,6 +11,7 @@ class Project:
     def __init__(self, modules: list, root: str = ""):
         self.root = root
         self.modules = modules
+        self.api_operations: dict = {}          # spec-dispatched handlers (analysis.openapi)
         self.by_qual: dict = {}
         self.by_name: dict = {}
         self.classes: dict = {}

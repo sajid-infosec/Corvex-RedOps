@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 
+from ...analysis.openapi import operation_for
 from ...analysis.values import Taint, UNKNOWN
 from ..spec import (Check, LangSpec, Returns, Sanitizer, Sink, Source, StoreSink, arg_const, is_false,
                     is_true, kw_const)
@@ -146,6 +147,9 @@ def _jwt_check(cs):
     return None
 
 
+_APP_NAME = re.compile(r"(?:^|[._])app(?:lication)?$")      # app, application, vuln_app, api.app
+
+
 def _debug_run(cs):
     if is_true(kw_const(cs, "debug", False)):
         return "Flask app.run(debug=True) exposes the interactive debugger"
@@ -195,6 +199,13 @@ def _route_decorator(f):
 
 def entry_params(interp, f, m):
     out = {}
+    op = operation_for(getattr(interp.project, "api_operations", None), m.name, f.name, f.cls)
+    if op is not None:                       # dispatched by an OpenAPI operationId (Connexion)
+        for p in f.params:
+            name = p.name.lstrip("*")
+            if name in ("self", "cls") or op.get(name, "").lower() in ("integer", "number", "boolean"):
+                continue
+            out[p.name] = Taint("remote", f"API operation parameter '{name}'", m.path, f.loc.line)
     imports = set(m.imports.values())
     dec = _route_decorator(f)
     flask = any(q.startswith(("flask", "quart", "sanic")) for q in imports)
@@ -505,12 +516,14 @@ SPEC = LangSpec(
               when=lambda cs: "ssl context without certificate verification"),
         Check(["jwt.decode"], "jwt", when=_jwt_check),
         Check(["*.run"], "debug", when=lambda cs: _debug_run(cs) if (cs.recv is not None and
-                                                                   "flask" in (cs.recv.typ or "").lower()) or
-              (cs.recv_path in ("app", "application")) else None, confidence="medium"),
+                                                                   re.search(r"flask|connexion|quart",
+                                                                             (cs.recv.typ or "").lower())) or
+              _APP_NAME.search(cs.recv_path or "") else None, confidence="medium"),
     ],
     entry_params=entry_params,
     route_return_xss=route_return_xss,
     clean_attr=clean_attr,
+    engine_kinds=("hardcodedkey",),
 )
 
 
