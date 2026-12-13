@@ -47,3 +47,37 @@ def test_burp_auto_scope_picks_busiest_non_noise_host(tmp_path):
     items += [_item("app.real.com", "GET", f"/p/{i}") for i in range(5)]
     base, meta = build_burp_metadata(_write(tmp_path, items))
     assert "real.com" in base
+
+
+def _item_port(host, port, path, proto="http"):
+    req = f"GET {path} HTTP/1.1\r\nHost: {host}:{port}\r\n\r\n"
+    b64 = base64.b64encode(req.encode()).decode()
+    return (f"<item><host>{host}</host><port>{port}</port><protocol>{proto}</protocol>"
+            f"<method>GET</method><path><![CDATA[{path}]]></path>"
+            f'<request base64="true">{b64}</request></item>')
+
+
+def test_xml_keeps_a_non_default_port(tmp_path):
+    """Live console run: a Juice Shop history on :3000 became http://ptiq-juice-shop (port 80)."""
+    items = [_item_port("ptiq-juice-shop", 3000, "/rest/products/search?q=a"),
+             _item_port("ptiq-juice-shop", 3000, "/api/Users/1")]
+    base, meta = build_burp_metadata(_write(tmp_path, items))
+    assert base == "http://ptiq-juice-shop:3000"
+    assert "http://ptiq-juice-shop:3000/api/Users/1" in meta["discovered_urls"]
+
+
+def test_default_ports_are_left_out(tmp_path):
+    items = [_item_port("app.target.com", 443, "/a", proto="https"), _item_port("app.target.com", 80, "/b")]
+    base, meta = build_burp_metadata(_write(tmp_path, items))
+    assert base == "https://app.target.com"
+    assert "http://app.target.com/b" in meta["discovered_urls"]
+
+
+def test_har_keeps_a_non_default_port(tmp_path):
+    import json
+    har = {"log": {"entries": [{"request": {"method": "GET", "url": "http://ptiq-juice-shop:3000/rest/basket/1",
+                                            "headers": []}}]}}
+    p = tmp_path / "h.har"
+    p.write_text(json.dumps(har), encoding="utf-8")
+    base, meta = build_burp_metadata(str(p))
+    assert base == "http://ptiq-juice-shop:3000"
