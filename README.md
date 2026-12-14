@@ -1040,7 +1040,7 @@ from the static findings, hands you the **platform-tailored instrumentation scri
 defeat them, and builds a **step-by-step, MASVS-aligned runtime test plan**
 enriched by the local AI model when one is available (`GET
 /engagements/{id}/kit/plan`). Grab the scripts from the console or
-`GET /kit/frida.zip` — SSL-pinning bypass, root/jailbreak-detection bypass, crypto
+`GET /kit/scripts.zip` — SSL-pinning bypass, root/jailbreak-detection bypass, crypto
 and WebView hooks, with a runner guide. Capture the app's API traffic, then feed
 those endpoints + a token back into the **API** upload above for BOLA/BFLA/JWT
 testing against the real surface.

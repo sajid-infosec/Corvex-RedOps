@@ -128,3 +128,19 @@ def test_frida_kit_descriptions_are_complete_and_anonymized(client):
         assert listed[s["name"]].rstrip().endswith(".")     # a complete sentence
     banned = ("burp", "zap", "mitmproxy", "charles")
     assert not any(b in d.lower() for d in listed.values() for b in banned)
+
+
+def test_kit_routes_are_neutral_and_the_old_ones_still_answer(client):
+    """The API reference lists /kit/scripts; /kit/frida… keep working for existing callers but are
+    not advertised (live smoke pass, 10 Dec: a third-party tool name in the reference)."""
+    H = {"Authorization": f"Bearer {_token(client)}"}
+    new, old = client.get("/kit/scripts", headers=H), client.get("/kit/frida", headers=H)
+    assert new.status_code == 200 and new.json() == old.json() and new.json()
+    assert client.get("/kit/scripts/ssl-pinning-bypass.js").text == client.get("/kit/frida/ssl-pinning-bypass.js").text
+    assert client.get("/kit/scripts/..%2f..%2fapp.py").status_code == 404
+    z = client.get("/kit/scripts.zip")
+    assert z.status_code == 200 and "corvex-redops-runtime-kit.zip" in z.headers["content-disposition"]
+    with zipfile.ZipFile(io.BytesIO(z.content)) as zf:
+        assert "runtime-kit/ssl-pinning-bypass.js" in zf.namelist()
+    paths = client.get("/openapi.json", headers=H).json()["paths"]
+    assert "/kit/scripts" in paths and not any("frida" in p for p in paths)
