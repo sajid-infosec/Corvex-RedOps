@@ -221,16 +221,18 @@ def _ipa_with(info, pie=True, canary=True):
 
 
 def test_ipa_binary_hardening_flagged(tmp_path):
-    # Mach-O parsing lives in the Premium desktop engine; skip where it isn't present
-    pytest.importorskip("pentestiq.integrations.desktop_native")
+    # Mach-O parsing lives in the Premium desktop engine: Premium flags the binary as well as the
+    # plist, the Community edition the plist only (checked both ways, so CI never skips this)
+    import importlib.util
+    premium = importlib.util.find_spec("pentestiq.integrations.desktop_native") is not None
     p = tmp_path / "weak.ipa"
     p.write_bytes(_ipa_with({"CFBundleExecutable": "MyApp",
                              "NSAppTransportSecurity": {"NSAllowsArbitraryLoadsInWebContent": True}},
                             pie=False, canary=False))
     titles = " | ".join(f.title for f in analyze_ipa(_asset(str(p)), str(p)))
-    assert "not position-independent" in titles        # PIE off
-    assert "no stack-smashing protection" in titles     # no canary
     assert "web content" in titles                       # NSAllowsArbitraryLoadsInWebContent
+    assert ("not position-independent" in titles) is premium        # PIE off
+    assert ("no stack-smashing protection" in titles) is premium    # no canary
 
 
 def test_ipa_hardened_binary_quiet(tmp_path):

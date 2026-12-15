@@ -99,13 +99,16 @@ def test_preflight_checks_every_published_port(tmp_path, listener):
 _HAS_CAPTURE = (ROOT / "deploy" / "docker-compose.publish-capture.yml").exists()
 
 
-@pytest.mark.skipif(not _HAS_CAPTURE, reason="the capture-proxy override ships with Premium")
 def test_publish_capture_adds_the_override_and_its_token(tmp_path):
     env = tmp_path / "deploy" / ".env"
     env.parent.mkdir(parents=True)
     env.write_text("CORVEX_SECRET_KEY=x\n", encoding="utf-8")
     r = _sh(tmp_path, "compose_files; sync_env; grep -c '^CORVEX_DEEPSCAN_PROXY_TOKEN=' \"$ENV_FILE\"",
             args="--publish-capture 18083")
+    if not _HAS_CAPTURE:                                  # Community: refused before anything runs
+        assert r.returncode != 0 and "Premium" in r.stderr and "publish-capture" not in r.stdout
+        assert "CORVEX_DEEPSCAN_PROXY_TOKEN" not in env.read_text()
+        return
     assert r.returncode == 0, r.stderr
     assert "docker-compose.publish-capture.yml" in r.stdout and r.stdout.strip().endswith("1")
     token = [ln for ln in env.read_text().splitlines() if ln.startswith("CORVEX_DEEPSCAN_PROXY_TOKEN=")][0]
@@ -119,17 +122,14 @@ def test_capture_override_is_off_by_default(tmp_path):
     assert "publish-capture" not in r.stdout
 
 
-@pytest.mark.skipif(_HAS_CAPTURE, reason="Premium ships the override")
-def test_publish_capture_without_the_premium_proxy_says_so(tmp_path):
-    r = _sh(tmp_path, "echo SHOULD-NOT-RUN", args="--publish-capture")
-    assert r.returncode != 0 and "SHOULD-NOT-RUN" not in r.stdout and "Premium" in r.stderr
-
-
-@pytest.mark.skipif(not _HAS_CAPTURE, reason="the capture-proxy override ships with Premium")
 def test_preflight_checks_the_capture_port(tmp_path, listener):
     r = _sh(tmp_path, "preflight", args=f"--port {_free_port()} --publish-capture {listener}",
             extra_env={"CORVEX_TEST_MEM_MB": "4096", "CORVEX_TEST_DISK_MB": "50000"})
-    assert r.returncode != 0 and f"port {listener} is in use by python" in r.stderr.lower()
+    assert r.returncode != 0
+    if not _HAS_CAPTURE:
+        assert "Premium" in r.stderr
+        return
+    assert f"port {listener} is in use by python" in r.stderr.lower()
     assert "--publish-capture N" in r.stderr
 
 # ---- memory / disk / platform -------------------------------------------------------------
