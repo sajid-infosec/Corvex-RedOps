@@ -17,7 +17,7 @@ from pentestiq.ingest import list_importers
 
 ROOT = Path(__file__).resolve().parents[1] / "pentestiq"
 TOOLS = ["Ollama", "Nmap", "Nuclei", "ZAP", "Burp", "WPScan", "MobSF", "Semgrep", "Trivy", "Prowler",
-         "kube-bench", "BloodHound", "mitmproxy", "Playwright", "Metasploit", "searchsploit", "Nessus",
+         "kube-bench", "BloodHound", "SharpHound", "mitmproxy", "Playwright", "Metasploit", "searchsploit", "Nessus",
          "Tenable", "Qualys", "Acunetix", "OpenVAS", "Lynis", "nipper", "Frida", "Snyk", "Shodan",
          "trufflehog", "Gitleaks", "apktool", "jadx", "subfinder"]
 NAMED = re.compile(r"(?<![\w./-])(?:" + "|".join(re.escape(n) for n in TOOLS) + r")(?![\w-])", re.I)
@@ -49,3 +49,13 @@ def _messages():
 def test_error_messages_name_no_tool():
     hits = [f"{where}: {text[:80]!r}" for where, text in _messages() if NAMED.search(text)]
     assert hits == []
+
+
+def test_upload_refusals_name_no_tool():
+    """L-6 for N3: the recogniser's sentences go straight to the operator (an upload's 422, a
+    run note), so every string in it except docstrings is checked."""
+    tree = ast.parse((ROOT / "integrations" / "recognize.py").read_text(encoding="utf-8"))
+    docs = {ast.get_docstring(n, clean=False) for n in ast.walk(tree)
+            if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef))}
+    texts = [c.value for c in ast.walk(tree) if isinstance(c, ast.Constant) and isinstance(c.value, str)]
+    assert [t for t in texts if t not in docs and NAMED.search(t)] == []

@@ -23,10 +23,20 @@ def _H(t):
     return {"Authorization": f"Bearer {t}"}
 
 
+def _apk_bytes() -> bytes:
+    """The smallest package the upload recognises as an APK: a zip holding AndroidManifest.xml."""
+    import io
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("AndroidManifest.xml", b"\x03\x00\x08\x00")
+        zf.writestr("classes.dex", b"dex\n035\x00")
+    return buf.getvalue()
+
 def test_upload_apk_creates_mobile_engagement(client):
     c = client
     tok = _tok(c)
-    files = {"file": ("DemoBank.apk", b"PKfakeapkcontent", "application/octet-stream")}
+    files = {"file": ("DemoBank.apk", _apk_bytes(), "application/octet-stream")}
     r = c.post("/engagements/upload", headers=_H(tok), files=files, data={"name": "DemoBank"})
     assert r.status_code == 201, r.text
     rec = r.json()
