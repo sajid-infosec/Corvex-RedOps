@@ -152,7 +152,8 @@ def test_android_report_reads_current_manifest_layout_and_keeps_each_component()
 def test_screen_labels_are_not_secrets_but_weak_values_are():
     secrets = [f.title for f in _imp(APK).findings if f.category == "mobile-secret"]
     assert not any("Password:" in t or "Username:" in t for t in secrets)
-    assert any('"db_password" : "password"' in t for t in secrets) and len(secrets) == 2
+    assert "Possible hardcoded secret: db_password" in secrets and len(secrets) == 2
+    assert not any(": password" in t or '"password"' in t for t in secrets)     # the value stays out of titles
 
 
 def test_ios_report_transport_and_binary_findings_without_positives():

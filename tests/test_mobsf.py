@@ -29,7 +29,9 @@ def test_mobsf_parse():
     assert "READ_SMS" in perm.evidence[0].ref and "INTERNET" not in perm.evidence[0].ref
     # secrets
     secrets = [f for f in findings if f.category == "mobile-secret"]
-    assert len(secrets) == 2 and all(f.severity == Severity.MEDIUM for f in secrets)
+    # the api_key is a placeholder ("DEMOxxxx…") and left out; the password is named, its value redacted
+    assert [f.title for f in secrets] == ["Possible hardcoded secret: password"]
+    assert secrets[0].severity == Severity.MEDIUM and secrets[0].evidence[0].description == "password: Sup…t! (12 chars)"
     # certificate
     assert any(f.category == "mobile-certificate" for f in findings)
 
