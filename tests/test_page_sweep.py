@@ -19,7 +19,7 @@ import pytest
 from pentestiq.checks.base import HttpClient, Response
 from pentestiq.checks.config_checks import CorsCheck, ErrorHandlingCheck
 from pentestiq.checks.engine import build_context
-from pentestiq.checks.page_sweep import SWEEP_PAGES, ResponseSecretsCheck, swept_pages
+from pentestiq.checks.page_sweep import SWEEP_PAGES, SWEEP_PAGES_DEEP, ResponseSecretsCheck, swept_pages
 from pentestiq.checks.web_passive import InfoDisclosureCheck
 from pentestiq.models import Asset, AssetType
 
@@ -86,7 +86,7 @@ def test_sweep_picks_same_site_pages_api_first_and_fetches_once():
 def test_sweep_is_bounded():
     urls = [f"http://shop.test/p{i}" for i in range(60)]
     assert len(swept_pages(_ctx(urls))) == SWEEP_PAGES
-    assert len(swept_pages(_ctx(urls, crawl_max_pages=120))) == 30   # thorough run
+    assert len(swept_pages(_ctx(urls, crawl_max_pages=120))) == SWEEP_PAGES_DEEP   # thorough run
 
 
 # ------------------------------------------------------------------ the checks
