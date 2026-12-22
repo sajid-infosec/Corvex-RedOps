@@ -223,6 +223,40 @@ def test_api_module_validates_findings():
     assert f.validation.attempted and f.status == FindingStatus.VALIDATED
 
 
+# ---------------------------------------------------------------- proof + replay (P2-1b)
+def test_confirmed_finding_gets_curl_and_transcript_evidence():
+    f = finding("Reflected XSS", "CWE-79")
+    echo = Mock(get_fn=lambda v, u: Mock()._resp(200, f"<html>{v}</html>",
+                                                  headers={"Content-Type": "text/html"}))
+    ValidationEngine([v() for v in ALL_WEB_VALIDATORS], echo).validate([f])
+    assert f.status == FindingStatus.VALIDATED
+    types = [e.type for e in f.evidence]
+    assert "poc" in types and "transcript" in types
+    poc = next(e for e in f.evidence if e.type == "poc")
+    assert poc.description.startswith("Safe reproduction (curl): curl -sk")
+    assert "q=" in poc.description                      # the tested parameter is in the curl
+    tr = next(e for e in f.evidence if e.type == "transcript")
+    assert "REQUEST" in tr.description and "RESPONSE" in tr.description
+
+
+def test_traversal_confirm_includes_safe_impact_evidence():
+    f = finding("Path traversal / LFI", "CWE-22")
+    fn = lambda v, u: Mock()._resp(200, "root:x:0:0:root:/root:/bin/bash") if "passwd" in v else Mock()._resp(200, "")
+    ValidationEngine([v() for v in ALL_WEB_VALIDATORS], Mock(get_fn=fn)).validate([f])
+    assert f.status == FindingStatus.VALIDATED
+    assert any(e.type == "impact" for e in f.evidence)
+
+
+def test_render_proof_builds_post_curl_with_body():
+    from pentestiq.validators.base import Validator, HttpResponse
+    r = HttpResponse(status=200, text="ok", elapsed_ms=1.0, url="http://h/x",
+                     request={"method": "POST", "url": "http://h/x",
+                              "params": {}, "body": "<xml/>", "content_type": "application/xml"})
+    curl, transcript = Validator.render_proof(r)
+    assert curl.startswith("curl -sk -X POST") and "application/xml" in curl and "<xml/>" in curl
+    assert "HTTP 200" in transcript
+
+
 def test_api_module_skips_validation_without_live_address():
     """Spec-only API review (no base URL) must not attempt validation."""
     import logging
