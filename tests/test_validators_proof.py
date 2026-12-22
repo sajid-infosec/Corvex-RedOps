@@ -172,12 +172,56 @@ def test_planner_counts_new_validators_and_marks_cmdi_active():
     assert cov_active["auto_validatable"] == 7    # with authorization, cmdi auto-confirms too
 
 
-def test_each_detector_class_has_a_validator():
+# Representative (title, category) for EVERY detector in fuzzing.detectors.DEFAULT_DETECTORS,
+# so this test actually enumerates the whole catalog instead of a hand-picked subset.
+_DETECTOR_FINDINGS = {
+    "sqli-error": ("SQL injection (error-based)", "CWE-89"),
+    "xss-reflected": ("Reflected XSS", "CWE-79"),
+    "path-traversal": ("Path traversal / LFI", "CWE-22"),
+    "ssti": ("Server-side template injection", "CWE-1336"),
+    "sqli-boolean": ("SQL injection (boolean-blind)", "CWE-89"),
+    "sqli-time": ("SQL injection (time-based)", "CWE-89"),
+    "cmd-injection": ("OS command injection", "CWE-78"),
+    "nosqli": ("NoSQL injection (boolean-blind)", "CWE-943"),
+    "crlf": ("CRLF / HTTP response-header injection", "CWE-113"),
+    "open-redirect": ("Open redirect", "CWE-601"),
+    "xxe": ("XML External Entity (XXE)", "CWE-611"),
+    "xpath": ("XPath injection (error-based)", "CWE-643"),
+    "ldap": ("LDAP injection", "CWE-90"),
+    "code-injection": ("Expression Language / code injection", "CWE-94"),
+    "ssi": ("Server-side includes (SSI) injection", "CWE-97"),
+    "css-injection": ("CSS injection (style context)", "CWE-79"),
+}
+# Classes with no safe/active validator yet, each with the reason. SSI only has a
+# time-based/OAST proof, which lands with the OAST validator work (P2-3). When that
+# ships, remove it here — this set is the honest, enforced record of what's uncovered.
+_KNOWN_UNVALIDATED = {"ssi"}
+
+
+def test_detector_catalog_validator_coverage_is_honest():
+    """Enumerate the FULL detector catalog and assert exactly which classes route to a
+    validator — no silent gaps. Guards against the CSS→XSS mis-route regressing, too."""
+    from pentestiq.fuzzing.detectors import DEFAULT_DETECTORS
     planner = ValidationPlanner(validators=[v() for v in ALL_WEB_VALIDATORS])
-    for title, cat in [("Path traversal / LFI", "CWE-22"), ("Server-side template injection", "CWE-1336"),
-                       ("NoSQL injection (boolean-blind)", "CWE-943"),
-                       ("CRLF / HTTP response-header injection", "CWE-113"),
-                       ("OS command injection (time-blind)", "CWE-78")]:
+    names = {d.name for d in DEFAULT_DETECTORS}
+    # the representative map must stay in step with the real catalog
+    assert names == set(_DETECTOR_FINDINGS), (
+        f"detector catalog changed; update _DETECTOR_FINDINGS: "
+        f"missing={names - set(_DETECTOR_FINDINGS)}, extra={set(_DETECTOR_FINDINGS) - names}")
+    for name, (title, cat) in _DETECTOR_FINDINGS.items():
         plan = planner.plan_one(finding(title, cat), allow_active=True)
-        assert plan.method in ("safe", "active"), f"{title} -> {plan.method}"
-        assert plan.validator is not None
+        covered = plan.method in ("safe", "active") and plan.validator is not None
+        if name in _KNOWN_UNVALIDATED:
+            assert not covered, f"{name} is now covered — remove it from _KNOWN_UNVALIDATED"
+        else:
+            assert covered, f"{name} ({title}) has no validator -> {plan.method}"
+
+
+def test_css_injection_routes_to_its_own_validator_not_xss():
+    """Regression for the CWE-79 mis-route: a CSS injection must be planned by the CSS
+    validator, never the XSS one (which would probe the wrong context and risk a false FP)."""
+    planner = ValidationPlanner(validators=[v() for v in ALL_WEB_VALIDATORS])
+    plan = planner.plan_one(finding("CSS injection (style context)", "CWE-79"), allow_active=True)
+    assert plan.validator == "css-injection"
+    xss_plan = planner.plan_one(finding("Reflected XSS", "CWE-79"), allow_active=True)
+    assert xss_plan.validator == "reflected-xss"
