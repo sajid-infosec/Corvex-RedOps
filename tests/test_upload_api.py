@@ -46,6 +46,10 @@ def test_upload_apk_creates_mobile_engagement(client):
     path = asset["identifier"]
     assert "uploads" in Path(path).parts and path.endswith("DemoBank.apk")   # any separator
     assert os.path.exists(path)
+    # N5: the file carries a human-friendly label (shown in the console), while the
+    # on-disk path stays the identifier the scanner and scope authorisation use.
+    assert asset["label"] == "DemoBank"
+    assert rec["engagement"]["scope"]["in_scope"] == [path]
     os.remove(path)                          # cleanup uploaded test file
 
 
