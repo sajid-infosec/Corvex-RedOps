@@ -257,6 +257,87 @@ def test_render_proof_builds_post_curl_with_body():
     assert "HTTP 200" in transcript
 
 
+# ---------------------------------------------------------------- OAST-backed (P2-3)
+import re as _re
+from pentestiq.oast import OastStore
+from pentestiq.oast.client import OastClient
+from pentestiq.oast.interaction import Interaction
+from pentestiq.validators import SsrfValidator, SsiValidator, XxeValidator, CmdInjectionTimeValidator
+
+
+def _oast():
+    return OastClient(base_url="http://collab.test:9099", store=OastStore())
+
+
+class OastMock(HttpClient):
+    """Records an out-of-band interaction whenever a sent value/body carries an OAST token
+    (20 hex chars), simulating the target calling the collaborator back."""
+    def __init__(self, store, timing=None):
+        self.store, self.timing = store, timing
+
+    def _record(self, text):
+        m = _re.search(r"[0-9a-f]{20}", text or "")
+        if m:
+            self.store.record(Interaction(token=m.group(0), kind="http", source_ip="10.0.0.9"))
+
+    def get(self, url, params=None):
+        val = " ".join(str(v) for v in (params or {}).values())
+        self._record(val)
+        return HttpResponse(status=200, text="", elapsed_ms=(self.timing(val) if self.timing else 5.0),
+                            url=url, headers={})
+
+    def post(self, url, data=None):
+        return self.get(url, data)
+
+    def post_raw(self, url, body, content_type):
+        self._record(body)
+        return HttpResponse(status=200, text="", elapsed_ms=5.0, url=url, headers={})
+
+
+def test_ssrf_confirmed_out_of_band():
+    oast = _oast()
+    v = SsrfValidator(); v.oast = oast
+    out = v.validate(finding("Server-side request forgery (blind)", "CWE-918"),
+                     OastMock(oast.store))
+    assert out.result == ValidationResult.CONFIRMED and "SSRF" in out.evidence_desc
+
+
+def test_ssrf_inconclusive_without_collaborator():
+    out = SsrfValidator().validate(finding("Server-side request forgery", "CWE-918"), Mock())
+    assert out.result == ValidationResult.INCONCLUSIVE
+
+
+def test_ssi_confirmed_out_of_band_and_is_active():
+    oast = _oast()
+    v = SsiValidator(); v.oast = oast
+    assert v.active is True
+    out = v.validate(finding("Server-side includes (SSI) injection", "CWE-97"), OastMock(oast.store))
+    assert out.result == ValidationResult.CONFIRMED
+
+
+def test_blind_cmdi_confirmed_out_of_band_when_timing_flat():
+    oast = _oast()
+    v = CmdInjectionTimeValidator(); v.oast = oast
+    # flat timing (no delay) -> falls through to the OAST callback
+    out = v.validate(finding("OS command injection", "CWE-78"),
+                     OastMock(oast.store, timing=lambda val: 5.0))
+    assert out.result == ValidationResult.CONFIRMED and "out-of-band" in out.evidence_desc.lower()
+
+
+def test_blind_xxe_confirmed_out_of_band_when_no_inband():
+    oast = _oast()
+    v = XxeValidator(); v.oast = oast
+    out = v.validate(finding("XML External Entity (XXE)", "CWE-611"), OastMock(oast.store))
+    assert out.result == ValidationResult.CONFIRMED and "out-of-band" in out.evidence_desc.lower()
+
+
+def test_engine_propagates_oast_to_validators():
+    oast = _oast()
+    f = finding("Server-side request forgery", "CWE-918")
+    ValidationEngine([v() for v in ALL_WEB_VALIDATORS], OastMock(oast.store), oast=oast).validate([f])
+    assert f.status == FindingStatus.VALIDATED
+
+
 def test_api_module_skips_validation_without_live_address():
     """Spec-only API review (no base URL) must not attempt validation."""
     import logging

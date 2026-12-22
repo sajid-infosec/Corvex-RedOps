@@ -192,10 +192,10 @@ _DETECTOR_FINDINGS = {
     "ssi": ("Server-side includes (SSI) injection", "CWE-97"),
     "css-injection": ("CSS injection (style context)", "CWE-79"),
 }
-# Classes with no safe/active validator yet, each with the reason. SSI only has a
-# time-based/OAST proof, which lands with the OAST validator work (P2-3). When that
-# ships, remove it here — this set is the honest, enforced record of what's uncovered.
-_KNOWN_UNVALIDATED = {"ssi"}
+# Classes with no safe/active validator yet. Empty: all 16 injection detectors now route
+# to a validator (SSI gained an out-of-band active validator in P2-3). Keep this honest —
+# if a future detector ships without a validator, record it here with the reason.
+_KNOWN_UNVALIDATED: set[str] = set()
 
 
 def test_detector_catalog_validator_coverage_is_honest():
