@@ -45,6 +45,36 @@ def _leading_expr(e):
     return e
 
 
+_SCALAR_TYPES = {"int", "integer", "float", "double", "bool", "boolean", "string", "str"}
+
+
+def _nosql_filter(cs):
+    """MongoDB filter written as an array literal: a request value left non-scalar lets the
+    attacker inject operators (``?user[$ne]=``). A value cast to a scalar (intval/(int)/...) is
+    safe and carries no taint, so it is never picked."""
+    if not cs.args:
+        return []
+    a = cs.args[0]
+    if a.fields is None:                       # not an array literal (e.g. Eloquent find($id)): ignore
+        return []
+    out = []
+    w = a.fields.get("$where")
+    if w is not None and w.tainted:
+        out.append(w)
+    for k, v in a.fields.items():
+        if k != "$where" and v is not None and v.tainted and v.fields is None and \
+                (v.typ or "") not in _SCALAR_TYPES:
+            out.append(v)
+    return out
+
+
+def _smarty_string(cs):
+    """Smarty only compiles its argument as a template when it is prefixed ``string:`` / ``eval:``."""
+    if not cs.args or not cs.arg_exprs:
+        return False
+    return _leading_const(cs.arg_exprs[0]).lower().startswith(("string:", "eval:"))
+
+
 def _url_from_input(cs):
     """file_get_contents/fopen fetch URLs too: SSRF unless a fixed host or local path leads the argument."""
     if not cs.args or cs.args[0].has_const():
@@ -284,6 +314,19 @@ SPEC = LangSpec(
         Sink(["ldap_search", "ldap_list", "ldap_read"], "ldapi", args=(1, 2)),
         Sink(["DOMXPath.query", "DOMXPath.evaluate", "$xpath.query", "$xpath.evaluate", "*.xpath"], "xpathi",
              args=(0,)),
+        # template injection (SSTI): request data compiled as a template, not rendered as data
+        Sink(["*Environment.createTemplate", "$twig.createTemplate", "twig.createTemplate"], "ssti", args=(0,)),
+        Sink(["Illuminate.Support.Facades.Blade.render", "Blade.render", "*Blade.render", "$blade.render",
+              "*BladeCompiler.compileString"], "ssti", args=(0,)),
+        Sink(["*Smarty.fetch", "*Smarty.display", "$smarty.fetch", "$smarty.display", "smarty.fetch",
+              "smarty.display"], "ssti", args=(0,), when=_smarty_string),
+        # NoSQL (MongoDB) injection: operator injection through an un-coerced request value / $where JS
+        Sink(["*Collection.find", "*Collection.findOne", "*Collection.deleteOne", "*Collection.deleteMany",
+              "*Collection.updateOne", "*Collection.updateMany", "*Collection.replaceOne", "*Collection.count",
+              "*Collection.countDocuments", "*Collection.aggregate", "$collection.find", "$collection.findOne",
+              "$coll.find", "$col.find", "collection.find", "collection.findOne"], "nosqli",
+             pick=_nosql_filter, confidence="medium"),
+        Sink(["new MongoDB.BSON.Javascript", "*BSON.Javascript"], "nosqli", args=(0,)),
         Sink(["unserialize"], "deserialization", pick=_unserialize_pick),
         Sink(["simplexml_load_string", "*.loadXML", "*.loadHTML", "DOMDocument.loadXML"], "xxe", args=(0,),
              when=_xxe_flags),

@@ -208,6 +208,15 @@ SPEC = LangSpec(
         Sink(["CSharpScript.EvaluateAsync", "CSharpScript.RunAsync", "CSharpScript.Create"], "codeinj", args=(0,)),
         Sink(["Type.GetType", "Activator.CreateInstance", "Assembly.Load", "Assembly.LoadFrom"], "reflection",
              args=(0,), confidence="medium"),
+        # template injection (SSTI): request data compiled as a template, not supplied as a model
+        Sink(["*Razor.RunCompile", "*RazorEngineService.RunCompile", "*IRazorEngineService.RunCompile",
+              "Engine.Razor.RunCompile"], "ssti", args=(0,)),
+        Sink(["Scriban.Template.Parse", "Scriban.Template.ParseLiquid", "DotLiquid.Template.Parse",
+              "HandlebarsDotNet.Handlebars.Compile", "Handlebars.Compile"], "ssti", args=(0,)),
+        # NoSQL (MongoDB) injection: a request string parsed into a query document / filter
+        Sink(["BsonDocument.Parse", "*BsonDocument.Parse", "MongoDB.Bson.BsonDocument.Parse",
+              "BsonDocument.TryParse", "*BsonDocument.TryParse"], "nosqli", args=(0,)),
+        Sink(["new JsonFilterDefinition", "new MongoDB.Driver.JsonFilterDefinition"], "nosqli", args=(0,)),
         Sink(["*.Cookies.Append", "Response.Cookies.Append", "new HttpCookie"], "weakrand", args=(1,),
              accepts=("weakrand",), desc="cookie value"),
         Sink(["*ILogger.LogInformation", "*ILogger.LogWarning", "*ILogger.LogError", "$logger.LogInformation",

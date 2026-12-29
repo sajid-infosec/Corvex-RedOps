@@ -275,6 +275,14 @@ SPEC = LangSpec(
         Sink(["new ObjectInputStream", "new java.io.ObjectInputStream", "new XMLDecoder", "*XStream.fromXML",
               "*Yaml.load", "*Kryo.readObject", "*ObjectMapper.enableDefaultTyping"], "deserialization", args=(0,)),
         Sink(["*Class.forName", "*ClassLoader.loadClass"], "reflection", args=(0,), confidence="medium"),
+        # template injection (SSTI): request data compiled as template *source*, not passed as a data model
+        Sink(["new freemarker.template.Template"], "ssti", args=(1,)),
+        Sink(["*Velocity.evaluate", "*VelocityEngine.evaluate", "*RuntimeInstance.evaluate"], "ssti",
+             args=(3,)),
+        Sink(["*PebbleEngine.getLiteralTemplate"], "ssti", args=(0,), confidence="medium"),
+        # NoSQL (MongoDB) injection: a request string parsed straight into a query document
+        Sink(["*Document.parse", "*BasicDBObject.parse", "*BsonDocument.parse",
+              "com.mongodb.util.JSON.parse"], "nosqli", args=(0,)),
         # XXE
         Sink(["*DocumentBuilder.parse", "*SAXParser.parse", "*XMLReader.parse", "*XMLInputFactory.createXMLStreamReader",
               "*Unmarshaller.unmarshal", "*SAXBuilder.build", "*SAXReader.read"], "xxe", args=(0,),
